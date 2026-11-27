@@ -13,6 +13,7 @@
 #      drop-in for the power button
 #   4. downloads wallpapers from upstream prism-shell if they are missing
 #   5. ydotool daemon + input group for touchpad swipe gestures
+#   6. checks the optional launcher AI (ollama) and prints how to enable it
 #
 # Run it without sudo; it asks for your password when it needs it.
 # Other distros: install the packages yourself and do steps 3-5 by hand (see README).
@@ -94,6 +95,20 @@ if [[ ! -f $CFG/quickshell/config.json ]]; then
 fi
 command -v firefox >/dev/null || warn "config.json uses firefox as the browser; change apps.browser if you use another"
 
+# ------------------------------------------------------------- ai launcher --
+# the launcher's `q <question>` goes to a local ollama — optional, nothing is
+# forced; tell the user what to do if they want it
+MODEL="$(python3 -c "import json;print(json.load(open('$CFG/quickshell/config.json'))['ai']['model'])" 2>/dev/null || echo "codeqwen:7b")"
+if ! command -v ollama >/dev/null; then
+    warn "launcher AI wants ollama: sudo pacman -S ollama && systemctl --user enable --now ollama && ollama pull $MODEL"
+elif ! systemctl --user is-active --quiet ollama 2>/dev/null; then
+    warn "ollama is installed but the service is off: systemctl --user enable --now ollama (then: ollama pull $MODEL)"
+elif ! ollama list 2>/dev/null | grep -q "^$MODEL"; then
+    warn "ollama model is missing: ollama pull $MODEL"
+else
+    ok "launcher AI ready (ollama, $MODEL)"
+fi
+
 # -------------------------------------------------------------------- pam ----
 # the lock screen's password path uses its own pam config; the hyprlock
 # package ships one for hyprlock but not for hyprlock-password
@@ -140,3 +155,4 @@ echo
 ok "done. Log in to Hyprland: add 'exec Hyprland' to ~/.zprofile if it is not there yet."
 echo   "    keybind cheat sheet — SUPER + /  (also on the bar as the Cheatsheet module)"
 echo   "    themes: dashboard → Settings → Theme; system24 ships with the repo, more on the wiki"
+echo   "    extra themes: qs ipc call theme install <url>  — the list is on the wiki"

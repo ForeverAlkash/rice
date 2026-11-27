@@ -9,6 +9,16 @@
         "theme": "prism",
         "avatar": "/home/<you>/.config/quickshell/MyAvatar/lilith.jpeg"
     },
+    "ai": {
+        "model": "codeqwen:7b",
+        "url": "http://127.0.0.1:11434",
+        "system": "Ты — полезный ассистент. Всегда отвечай на русском языке, даже если вопрос на другом.",
+        "keepAlive": "0"
+    },
+    "weather": {
+        "location": "",
+        "fahrenheit": false
+    },
     "wallpaper": {
         "dir": "/home/<you>/.config/quickshell/wallpapers",
         "copyTo": "/home/<you>/.config/quickshell/.state/wallpaper"

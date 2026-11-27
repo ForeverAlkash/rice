@@ -70,6 +70,7 @@ The script:
 2. lays the configs into `~/.config` (backs up existing ones, rewrites the author's absolute paths to your home), seeds config.json from config.example.json and the lock screen's pam file
 3. pulls the wallpapers from upstream (they're heavy, I don't keep them in the repo)
 4. sets up ydotool and the `input` group for swipe gestures
+5. checks the optional launcher AI (ollama) and prints what to install if you want it
 
 Login: `exec Hyprland` in `~/.zprofile`. Keybind cheat sheet — `SUPER + /`.
 
@@ -147,6 +148,7 @@ cd ~/rice && ./install.sh
 2. раскладывает конфиги в `~/.config` (старые бэкапит, переписывает мои абсолютные пути под твою домашнюю), сеет config.json из config.example.json и pam для локскрина
 3. докачивает обои из upstream (они тяжёлые, в репо не тяну)
 4. настраивает ydotool и группу `input` для жестов
+5. проверяет опциональный AI-лаунчер (ollama) и подсказывает, что поставить, если он нужен
 
 Логин: `exec Hyprland` в `~/.zprofile`. Шпаргалка по клавишам — `SUPER + /`.
 
