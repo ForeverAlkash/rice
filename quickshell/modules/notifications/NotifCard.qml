@@ -19,7 +19,7 @@ Item {
     readonly property color accent: entry?.accent ?? Theme.primary
     property bool leaving: false
 
-    implicitWidth: 400
+    implicitWidth: Themes.m("notifWidth", 400)
     implicitHeight: card.implicitHeight
 
     function leave(dismiss) {

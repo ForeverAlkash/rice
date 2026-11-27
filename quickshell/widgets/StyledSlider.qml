@@ -81,9 +81,16 @@ Item {
     }
 
     Txt {
+        id: val
         visible: root.showValue
         anchors.right: parent.right
-        anchors.rightMargin: 12
+        // slide the label just left of the handle when it closes in, so the
+        // two never overlap around 91-99%
+        anchors.rightMargin: {
+            const edge = handle.x + handle.width;
+            const labelLeft = root.width - 12 - val.implicitWidth;
+            return edge > labelLeft - 4 ? root.width - handle.x + 6 : 12;
+        }
         anchors.verticalCenter: parent.verticalCenter
         text: Math.round(root.value * 100) + "%"
         font.pixelSize: 12

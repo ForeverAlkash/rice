@@ -15,7 +15,7 @@ PanelWindow {
 
     required property var modelData
     property bool leftSide: true
-    property real panelWidth: 420
+    property real panelWidth: Themes.m("drawerWidth", 420)
     property bool open: false
     property real progress: 0
     property bool dragging: false

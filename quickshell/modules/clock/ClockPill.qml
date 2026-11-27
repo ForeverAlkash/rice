@@ -23,8 +23,8 @@ PanelWindow {
     // centered, right under the main island
     margins.top: Config.bar.height + Config.bar.margin
     margins.left: (win.screen?.width ?? 1920) / 2 - implicitWidth / 2
-    implicitWidth: 270
-    implicitHeight: 60
+    implicitWidth: Themes.m("pillWidth", 270)
+    implicitHeight: Themes.m("pillHeight", 60)
 
     Rectangle {
         anchors.fill: parent

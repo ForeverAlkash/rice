@@ -9,7 +9,7 @@ import qs.widgets
 Card {
     id: root
 
-    implicitHeight: content.implicitHeight + 28
+    implicitHeight: content.implicitHeight + 40
 
     ColumnLayout {
         id: content

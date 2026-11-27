@@ -53,7 +53,7 @@ Item {
         case "media":
             return 330;
         default:
-            return idle.implicitWidth + 36;
+            return idle.implicitWidth + Themes.m("islandPad", 36);
         }
     }
     readonly property real targetH: {

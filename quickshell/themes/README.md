@@ -18,7 +18,8 @@ missing file falls back to the wallpaper palette with a warning in `qs log`.
     "accents": [ ... ],    // spectrum behind Theme.accent(n), in order
     "font":    { "text": "...", "display": "...", "mono": "..." },
     "fonts":   [ "fonts/SomeFont-Regular.ttf", ... ],  // shipped files, relative to themes/
-    "shape":   { "rounding": 8, "border": 1, "flat": false, "labels": false }
+    "shape":   { "rounding": 8, "border": 1, "flat": false, "labels": false },
+    "metrics": { ... }     // optional layout overrides, px numbers
 }
 ```
 
@@ -40,6 +41,27 @@ no recomputation, no contrast fixes (those are a prism-only thing).
 status (`ok`, `warn`, `danger`) and borders (`border`, `borderHover`,
 `borderWidth` comes from `shape.border`). Look at `system24.json` for a complete
 example — it ports refact0r's system24 palette verbatim.
+
+### metrics — optional layout overrides
+
+A theme **may** bring its own spacing and panel sizes (px numbers; omitted keys
+keep the prism values) — but the shipped themes deliberately don't: the core
+owns the layout, so every theme renders the exact same geometry and only the
+colours/fonts/shape differ:
+
+| key | meaning | prism |
+|---|---|---|
+| `pageGap` | gaps between dashboard cards/sections | 14 |
+| `columns` | Home tab column widths `[left, mid, right]` | `[372, 400, 330]` |
+| `pageWidth` | dashboard card width | 1260 |
+| `drawerWidth` | left drawer panel width | 420 |
+| `clockWidth` / `clockHeight` | clock panel size | 780 / 648 |
+| `pillWidth` / `pillHeight` | the mini clock pill | 270 / 60 |
+| `notifWidth` | notification card width | 400 |
+| `islandPad` | bar island side padding | 36 |
+
+`midnight.json` (compact, 12 px gaps) and `catppuccin-mocha.json` (airy, 16 px)
+are examples of themes with distinct bodies, not just palettes.
 
 Fonts live in `themes/fonts/` and are listed in `fonts` so Quickshell loads
 them before any text renders.

@@ -10,7 +10,7 @@ import qs.widgets
 Card {
     id: root
 
-    implicitHeight: 92
+    implicitHeight: 106
 
     RowLayout {
         anchors.fill: parent
@@ -34,7 +34,9 @@ Card {
                     Layout.preferredHeight: 48
                     value: ring.modelData.v
                     thickness: 5
-                    color: Theme.accent(ring.modelData.c)
+                    // contrastFix keeps the rings visible on pale wallpapers
+                    // (prism only — a theme file's accents are verbatim)
+                    color: Theme.contrastFix(Theme.accent(ring.modelData.c), Theme.textBg, 2.2)
                     Txt {
                         anchors.centerIn: parent
                         text: ring.modelData.t

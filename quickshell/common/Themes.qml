@@ -23,6 +23,8 @@ Singleton {
     property var t: null
     readonly property bool active: t !== null
     readonly property var tokens: active ? t.tokens : ({})
+    // layout metrics a theme may set its own: gaps, column widths, panel sizes
+    readonly property var metrics: active ? t.metrics : ({})
     // fixed order behind Theme.accent(n)
     readonly property var spectrum: active ? t.spectrum : null
     readonly property real rounding: active ? t.rounding : 1
@@ -41,6 +43,10 @@ Singleton {
     // font family for a role: "text" | "display" | "mono"
     function s(role, fallback) {
         return active && t.font[role] ? t.font[role] : fallback;
+    }
+    // layout metric: gap/pad/panel sizes a theme brings its own of
+    function m(name, fallback) {
+        return active && t.metrics[name] !== undefined ? t.metrics[name] : fallback;
     }
 
     // theme files in themes/
@@ -98,7 +104,8 @@ Singleton {
             flat: shape.flat === true,
             labels: shape.labels === true,
             font: j.font ?? {},
-            fonts: j.fonts ?? []
+            fonts: j.fonts ?? [],
+            metrics: j.metrics ?? {}
         };
     }
 
@@ -162,16 +169,16 @@ Singleton {
         m = s.match(/^hsla?\(\s*([\d.]+)\s*,\s*([\d.]+)%\s*,\s*([\d.]+)%\s*(?:,\s*([\d.]+)\s*)?\)$/i);
         if (m)
             return Qt.hsla(Number(m[1]) / 360, Number(m[2]) / 100, Number(m[3]) / 100, m[4] === undefined ? 1 : Number(m[4]));
-        if (!/^#[0-9a-f]{3,8}$/i.test(s))
+        // hex -> a FRESH colour per call. Reading a shared property here (the old
+        // `box.c` trick) handed every token the same, last-parsed colour.
+        m = s.match(/^#([0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i);
+        if (!m)
             return undefined;
-        box.c = s;
-        return box.c;
-    }
-
-    // "#rrggbb[aa]" strings only become a QColor through a colour-typed property
-    QtObject {
-        id: box
-        property color c: "#00000000"
+        const h = m[1];
+        const d = n => parseInt(n, 16) / 255;
+        if (h.length <= 4)
+            return Qt.rgba(d(h[0] + h[0]), d(h[1] + h[1]), d(h[2] + h[2]), h.length === 4 ? d(h[3] + h[3]) : 1);
+        return Qt.rgba(d(h.slice(0, 2)), d(h.slice(2, 4)), d(h.slice(4, 6)), h.length === 8 ? d(h.slice(6, 8)) : 1);
     }
 
     // oklch -> sRGB. L 0..1, C, hue in degrees.

@@ -42,6 +42,11 @@ Scope {
             height: 120
             visible: leftBody.item !== null
 
+            // the stripe stays out of the widgets' way: appears on corner hover
+            // or in edit mode, the hit area below works regardless
+            opacity: ribbonTap.containsMouse || (leftBody.item?.editing ?? false) ? 1 : 0
+            Behavior on opacity { NumAnim { duration: Motion.fast } }
+
             Shape {
                 anchors.fill: parent
                 antialiasing: true

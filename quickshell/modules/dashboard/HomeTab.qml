@@ -26,11 +26,11 @@ Item {
     // from all three columns (edit mode: ✕ removes, the tray brings back)
     readonly property var widgets: ({
         toggles: { file: "TogglesCard.qml", fixed: false, delay: 60, icon: "cog", label: "Toggles" },
-        sliders: { file: "SlidersCard.qml", fixed: 162, delay: 120, icon: "tune_variant", label: "Sliders" },
+        sliders: { file: "SlidersCard.qml", fixed: 174, delay: 120, icon: "tune_variant", label: "Sliders" },
         media: { file: "MediaCard.qml", fixed: false, delay: 90, min: 210, icon: "music", label: "Player" },
         screentime: { file: "ScreenTimeCard.qml", fixed: false, delay: 150, icon: "timer_outline", label: "Screen time" },
         weather: { file: "WeatherCard.qml", fixed: false, delay: 120, icon: "weather_sunny", label: "Weather" },
-        ministats: { file: "MiniStatsCard.qml", fixed: 92, delay: 210, icon: "chart_areaspline", label: "Stats" },
+        ministats: { file: "MiniStatsCard.qml", fixed: 106, delay: 210, icon: "chart_areaspline", label: "Stats" },
         calendar: { file: "CalendarCard.qml", fixed: 280, delay: 180, icon: "calendar_today", label: "Calendar" },
         battery: { file: "BatteryCard.qml", fixed: 120, delay: 0, icon: "battery", label: "Battery" },
         timers: { file: "TimersCard.qml", fixed: 92, delay: 0, icon: "alarm", label: "Timers" },
@@ -40,8 +40,8 @@ Item {
     })
     readonly property var allKeys: ["toggles", "sliders", "media", "screentime", "weather", "ministats", "calendar", "battery", "timers", "notifs", "workspaces", "notes"]
 
-    readonly property int gap: 14
-    readonly property var colBase: [372, 400, 330]
+    readonly property int gap: Themes.m("pageGap", 14)
+    readonly property var colBase: Themes.m("columns", [372, 395, 325])
     readonly property var defaultCols: [["toggles", "sliders"], ["media", "screentime"], ["weather", "ministats"]]
 
     // columns from the config, sanitized: unknown keys dropped, duplicates
@@ -71,22 +71,23 @@ Item {
     }
 
     // column x/width: occupied columns packed left, the leftover width goes to
-    // the middle one (or the last occupied) — matches the old fixed layout
     // column x/width: the three columns keep their slots even when empty
     // (an empty column stays put, so widgets can be dragged into it); the
-    // leftover width goes to the middle one — matches the old fixed layout
+    // leftover width is shared EQUALLY, so narrow columns — the right one on
+    // compact themes — grow just as much as the wide middle one
     readonly property var geo: {
         const out = [{ x: 0, w: 0 }, { x: 0, w: 0 }, { x: 0, w: 0 }];
         if (body.width <= 0)
             return out;
-        const total = root.colBase[0] + root.colBase[1] + root.colBase[2] + root.gap * 2;
-        const flex = Math.max(0, body.width - total);
+        const share = Math.max(0, body.width - (root.colBase[0] + root.colBase[1] + root.colBase[2] + root.gap * 2)) / 3;
         let x = 0;
         for (let i = 0; i < 3; i++) {
             out[i].x = x;
-            out[i].w = root.colBase[i] + (i === 1 ? flex : 0);
+            out[i].w = Math.round(root.colBase[i] + share);
             x += out[i].w + root.gap;
         }
+        // rounding drift goes to the middle column so the board fills exactly
+        out[1].w += body.width - root.gap * 2 - (out[0].w + out[1].w + out[2].w);
         return out;
     }
 
@@ -100,22 +101,46 @@ Item {
             const keys = root.columns[ci];
             if (keys.length === 0)
                 continue;
-            let fixedSum = 0, nFlex = 0;
+            const availH = body.height - root.gap * (keys.length - 1);
+            // natural heights: fixed widgets keep theirs, flexible start at their min
+            let nat = 0, flexSum = 0;
+            const natH = {};
             for (const k of keys) {
                 const fh = root.fixedH(k);
-                if (fh)
-                    fixedSum += fh;
-                else
-                    nFlex++;
+                const h = fh || (root.widgets[k].min ?? 150);
+                natH[k] = h;
+                nat += h;
+                if (!fh)
+                    flexSum += h;
             }
-            const avail = body.height - root.gap * (keys.length - 1) - fixedSum;
-            const flexH = nFlex > 0 ? avail / nFlex : 0;
+            // dynamic vertical fill: on surplus the flexible widgets absorb it
+            // (fixed keep their size); on shortage everything squeezes
+            // proportionally, so no card runs off the bottom of the board
+            const delta = availH - nat;
+            for (let i = 0; i < keys.length; i++) {
+                const k = keys[i];
+                let h = natH[k];
+                if (delta >= 0)
+                    h += !root.fixedH(k) && flexSum > 0 ? delta * (natH[k] / flexSum) : 0;
+                else
+                    h = Math.max(56, h * (availH / nat));
+                out[k] = { x: root.geo[ci].x, y: 0, w: root.geo[ci].w, h, col: ci, index: i };
+            }
             let y = 0;
             for (let i = 0; i < keys.length; i++) {
                 const k = keys[i];
-                const h = root.fixedH(k) || Math.max(root.widgets[k].min ?? 150, flexH);
-                out[k] = { x: root.geo[ci].x, y, w: root.geo[ci].w, h, col: ci, index: i };
-                y += h + root.gap;
+                out[k].y = y;
+                y += out[k].h + root.gap;
+            }
+            // correct the total: y carried a trailing gap after the last card,
+            // so measure the honest overflow (sum + inner gaps vs the space)
+            let sumH = 0;
+            for (let i = 0; i < keys.length; i++)
+                sumH += out[keys[i]].h;
+            const over = sumH + root.gap * (keys.length - 1) - availH;
+            if (over > 0) {
+                const last = keys[keys.length - 1];
+                out[last].h = Math.max(56, out[last].h - over);
             }
         }
         return out;
@@ -238,7 +263,7 @@ Item {
 
     ColumnLayout {
         anchors.fill: parent
-        spacing: 14
+        spacing: Themes.m("pageGap", 14)
 
         // ================= hero (pinned, not movable) =================
         Card {

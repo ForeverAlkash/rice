@@ -77,8 +77,8 @@ Overlay {
             id: panel
             x: 20
             y: 4
-            width: Math.min(780, win.width - 60)
-            height: Math.min(648, win.height - reveal.y - 30)
+            width: Math.min(Themes.m("clockWidth", 780), win.width - 60)
+            height: Math.min(Themes.m("clockHeight", 648), win.height - reveal.y - 30)
             radius: Theme.r.xl
             gradient: TintGradient { alpha: 0.96; amount: 0.14 }
             border.width: Theme.borderWidth

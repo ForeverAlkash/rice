@@ -86,7 +86,7 @@ Overlay {
             id: panel
             x: 20
             y: 4
-            width: Math.min(1260, win.width - 60)
+            width: Math.min(Themes.m("pageWidth", 1260), win.width - 60)
             height: Math.min(760, win.height - reveal.y - 30)
             radius: Theme.r.xl
             gradient: TintGradient { alpha: 0.96; amount: 0.14 }
@@ -102,8 +102,8 @@ Overlay {
 
             RowLayout {
                 anchors.fill: parent
-                anchors.margins: 14
-                spacing: 14
+                anchors.margins: Themes.m("pageGap", 14)
+                spacing: Themes.m("pageGap", 14)
 
                 // ---- tab rail ----
                 Rectangle {
@@ -221,6 +221,11 @@ Overlay {
                 width: 120
                 height: 120
                 visible: win.tab === 0 && win.homeTab !== null
+
+                // the stripe stays out of the widgets' way: it appears on corner
+                // hover or in edit mode, the hit area below works regardless
+                opacity: ribbonTap.containsMouse || (win.homeTab?.editing ?? false) ? 1 : 0
+                Behavior on opacity { NumAnim { duration: Motion.fast } }
 
                 Shape {
                     anchors.fill: parent
