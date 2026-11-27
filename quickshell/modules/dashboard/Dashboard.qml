@@ -89,7 +89,7 @@ Overlay {
             width: Math.min(Themes.m("pageWidth", 1260), win.width - 60)
             height: Math.min(760, win.height - reveal.y - 30)
             radius: Theme.r.xl
-            gradient: TintGradient { alpha: 0.96; amount: 0.14 }
+            gradient: TintGradient { alpha: 0.96 * Themes.surfAlpha; amount: 0.14 }
             border.width: Theme.borderWidth
             border.color: Theme.borderColor(Theme.alpha(Theme.outlineVariant, 0.7))
             opacity: Math.min(1, win.progress * 1.6)

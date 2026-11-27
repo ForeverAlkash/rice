@@ -32,6 +32,21 @@ Singleton {
     readonly property bool flat: active && t.flat
     readonly property bool labels: active && t.labels
     readonly property bool squared: active && t.rounding === 0
+    // surface glassiness and glow intensity multipliers (shape.alpha / shape.glow)
+    readonly property real surfAlpha: active ? t.alpha : 1
+    readonly property real glowScale: active ? t.glow : 1
+    // frost the wallpaper behind overlay panels (shape.blur): Hyprland blurs
+    // the layer surface itself when the theme asks for it
+    readonly property bool blur: active && t.blur === true
+    property var _blurApplied: null
+    function syncBlurRule() {
+        if (_blurApplied === blur)
+            return;
+        _blurApplied = blur;
+        Quickshell.execDetached(["hyprctl", "keyword", "layerrule",
+            blur ? "blur, prism-dashboard" : "noblur, prism-dashboard"]);
+    }
+    onBlurChanged: syncBlurRule()
 
     property var files: []
     readonly property var names: ["prism"].concat(files)
@@ -103,10 +118,14 @@ Singleton {
             border: Math.max(0, Math.round(shape.border !== undefined ? Number(shape.border) : 1)),
             flat: shape.flat === true,
             labels: shape.labels === true,
+            alpha: shape.alpha !== undefined ? Number(shape.alpha) : 1,
+            glow: shape.glow !== undefined ? Number(shape.glow) : 1,
+            blur: shape.blur === true,
             font: j.font ?? {},
             fonts: j.fonts ?? [],
             metrics: j.metrics ?? {}
         };
+        syncBlurRule();
     }
 
     FileView {

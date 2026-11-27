@@ -29,12 +29,20 @@ no recomputation, no contrast fixes (those are a prism-only thing).
 
 `shape` keys:
 
-- `rounding` — multiplier on every radius (`0` = square everywhere, progress
-  rings stay round)
+- `rounding` — a **multiplier** on every radius (`0` = square everywhere,
+  `1.4` = rounder than prism; progress rings stay round)
 - `border` — px weight of card/panel borders
 - `flat` — `true` makes surfaces opaque and hides glow borders/aurora
+- `alpha` — surface glassiness multiplier (prism = 1; `0.62` = deep glass,
+  the wallpaper bleeds through)
+- `glow` — glow-border intensity multiplier (prism = 1; `1.5` = brighter
+  spectrum halo)
 - `labels` — `true` draws the fieldset-style labels on dashboard cards and
   drawer sections
+
+The shipped themes are three different bodies: prism = glassy translucent with
+glow, midnight = deep blue glass with blue outlines and big radii, mocha = flat
+opaque pastel, system24 = square flat TUI.
 
 `map` tokens are the roles Theme.qml consumes: surfaces (`surface`,
 `surfaceContainer`, …), text (`fg`, `fgDim`, …), accent (`primary`, `grad1/2/3`),
@@ -60,8 +68,8 @@ colours/fonts/shape differ:
 | `notifWidth` | notification card width | 400 |
 | `islandPad` | bar island side padding | 36 |
 
-`midnight.json` (compact, 12 px gaps) and `catppuccin-mocha.json` (airy, 16 px)
-are examples of themes with distinct bodies, not just palettes.
+`midnight.json` and `catppuccin-mocha.json` are examples of themes with their
+own character (glass vs flat pastel), not just palettes.
 
 Fonts live in `themes/fonts/` and are listed in `fonts` so Quickshell loads
 them before any text renders.

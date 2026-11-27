@@ -20,8 +20,10 @@ ShaderEffect {
 
     anchors.fill: parent
     anchors.margins: -pad
-    // flat themes draw plain borders (Theme.edgeWidth) instead
+    // flat themes draw plain borders (Theme.edgeWidth) instead; a theme may
+    // also dim/brighten the whole glow (shape.glow, prism = 1)
     visible: !Themes.flat
+    opacity: Themes.glowScale
 
     readonly property real time: (Motion.t * speed + phase) % 1
     readonly property real w: width

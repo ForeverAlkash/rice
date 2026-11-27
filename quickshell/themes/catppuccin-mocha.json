@@ -1,6 +1,12 @@
 {
     "name": "catppuccin-mocha",
-    "description": "Soothing pastel dark. The colours are the official Catppuccin Mocha palette, verbatim (https://github.com/catppuccin/catppuccin). Layout is the core's own — themes only paint.",
+    "description": "Soothing pastel dark. The colours are the official Catppuccin Mocha palette, verbatim (https://github.com/catppuccin/catppuccin). Flat opaque rounded panels — the soft solid look.",
+
+    "shape": {
+        "rounding": 1,
+        "border": 1,
+        "flat": true
+    },
 
     "colors": {
         "rosewater": "#f5e0dc",
