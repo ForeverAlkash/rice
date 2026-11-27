@@ -67,7 +67,7 @@ cd ~/rice && ./install.sh
 The script:
 
 1. installs the packages (Hyprland, quickshell, matugen, PipeWire, NM, kitty, hyprsunset, fonts, etc.) in one pacman transaction
-2. lays the configs into `~/.config` (backs up existing ones), seeds config.json and the lock screen's pam file
+2. lays the configs into `~/.config` (backs up existing ones, rewrites the author's absolute paths to your home), seeds config.json from config.example.json and the lock screen's pam file
 3. pulls the wallpapers from upstream (they're heavy, I don't keep them in the repo)
 4. sets up ydotool and the `input` group for swipe gestures
 
@@ -76,6 +76,8 @@ Login: `exec Hyprland` in `~/.zprofile`. Keybind cheat sheet — `SUPER + /`.
 ### Credits
 
 All the base is [Jack02134x](https://github.com/Jack02134x) and his [Prism](https://github.com/Jack02134x/prism-shell). Thanks for the work done, I just tuned it my way.
+
+Thanks to [lithxzl04](https://github.com/lithxzl04/rice) — forked the rice, gave the installer its current shape and tested it on NixOS.
 
 ---
 
@@ -142,7 +144,7 @@ cd ~/rice && ./install.sh
 Скрипт:
 
 1. ставит пакеты (Hyprland, quickshell, matugen, PipeWire, NM, kitty, hyprsunset, шрифты и т.д.) одним pacman-ом
-2. раскладывает конфиги в `~/.config` (старые бэкапит), сеет config.json и pam для локскрина
+2. раскладывает конфиги в `~/.config` (старые бэкапит, переписывает мои абсолютные пути под твою домашнюю), сеет config.json из config.example.json и pam для локскрина
 3. докачивает обои из upstream (они тяжёлые, в репо не тяну)
 4. настраивает ydotool и группу `input` для жестов
 
@@ -151,3 +153,5 @@ cd ~/rice && ./install.sh
 ### Благодарности
 
 Вся база — [Jack02134x](https://github.com/Jack02134x) и его [Prism](https://github.com/Jack02134x/prism-shell). Спасибо за проделанную работу, я лишь докрутил под себя.
+
+Отдельное спасибо [lithxzl04](https://github.com/lithxzl04/rice) — форкнул рис, придал установщику нынешний вид и проверил его на NixOS.

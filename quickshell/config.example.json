@@ -1,0 +1,16 @@
+{
+    "apps": {
+        "browser": "firefox",
+        "editor": "code",
+        "files": "thunar",
+        "terminal": "kitty"
+    },
+    "user": {
+        "theme": "prism",
+        "avatar": "/home/<you>/.config/quickshell/MyAvatar/lilith.jpeg"
+    },
+    "wallpaper": {
+        "dir": "/home/<you>/.config/quickshell/wallpapers",
+        "copyTo": "/home/<you>/.config/quickshell/.state/wallpaper"
+    }
+}
