@@ -35,8 +35,7 @@ A preview of what I tuned recently (screenshots above):
 
 - **The Home tab is built with the mouse** — the corner stripe button toggles edit mode: drag widgets between the three columns, ✕ removes one, the "Add:" tray brings it back (calendar, battery, timers, workspaces, notes, notifications). The layout lives in config.json, empty columns keep their place. The player/sliders/stats have fixed sizes, the rest stretches.
 - **The left drawer is customizable the same way** — the same diagonal corner button: drag to reorder, ✕, tray.
-- **The clock is a panel, not a window** — clicking the Timers card slides a panel out from under the bar: timer and stopwatch side by side, settings. Timer/alarm rings go through the island's notifications (Stop / +1 min right on the peek), the sound dies on its own after 15 s.
-- **The player stretches by height** — the card fills what's left of its column (the cover grows with it); the drawer does the same vertically.
+- **The clock** — a timer and a stopwatch.
 - **Themes are JSON files** — the shell has its own theme engine: the default `prism` paints itself from the wallpaper (matugen), and any file in `quickshell/themes/` brings fixed colours, shape (square corners, borders, flat panels, card labels) and fonts, picked from dashboard → Settings → Theme. The repo ships **system24** — a verbatim port of [refact0r's system24](https://github.com/refact0r/system24) — with a separate [theme repo](https://github.com/ForeverAlkash/system24). How to write your own: [`themes/README.md`](quickshell/themes/README.md) and the [wiki](https://github.com/ForeverAlkash/rice/wiki/Themes).
 
 I turned the theme monochrome — one primary colour instead of a rainbow of accents, the launcher and lock screen reworked. Small config bits: a fixed cliphist, Throne and Telegram on their own workspaces. My own configs on top — `hypr/hyprland.lua`, touchpad swipes as back/forward, qt6ct/GTK themes.
@@ -111,8 +110,7 @@ All the base is [Jack02134x](https://github.com/Jack02134x) and his [Prism](http
 
 - **Home-таб собирается мышкой** — кнопка-полоска в углу включает edit mode: тащишь виджеты между тремя колонками, ✕ убирает, трей «Add:» возвращает (календарь, батарея, таймеры, воркспейсы, заметки, уведомления). Раскладка живёт в config.json, пустые колонки остаются на месте. Фиксированные размеры у плеера/слайдеров/статики, гибкие тянутся.
 - **Левая шторка настраивается так же** — та же диагональная кнопка в углу: порядок виджетов перетаскиванием, ✕, трей.
-- **Часы — панель вместо окна** — клик по карточке Timers выдвигает панель из-под бара: таймер и секундомер рядом, настройки. Звонок таймера/будильника идёт через уведомления острова (Stop / +1 min прямо на пике), звук сам глохнет через 15 с.
-- **Плеер тянется по высоте** — карточка заполняет остаток колонки (обложка растёт вместе с ней), в шторке — аналогично автозаполнение по вертикали.
+- **Часы** — таймер и секундомер.
 - **Темы — это JSON-файлы** — в шелле свой движок тем: дефолтный `prism` красится с обоев (matugen), а любой файл в `quickshell/themes/` приносит свои цвета, форму (прямые углы, рамки, плоские панели, подписи-легенды) и шрифты — выбор в дашборде → Settings → Theme. В репо лежит **system24** — дословный порт [system24 от refact0r](https://github.com/refact0r/system24), у темы отдельный [репо](https://github.com/ForeverAlkash/system24). Как писать свои — в [`themes/README.md`](quickshell/themes/README.md) и на [вики](https://github.com/ForeverAlkash/rice/wiki/Themes).
 
 Тему перевёл в монохром — вместо радуги акцентов один primary-цвет, лаунчер и локскрин переработаны. Мелочи в конфигах: пофикшенный cliphist, Throne и Telegram на своих воркспейсах. Свои конфиги поверх — `hypr/hyprland.lua`, свайпы тачпада как back/forward, qt6ct/GTK-темы.
