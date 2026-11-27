@@ -20,6 +20,10 @@ Item {
     property bool busy: false
     property string error: ""
     property real reveal: 0
+    // a flat theme (system24 & co) replaces the blurred wallpaper with its own
+    // solid surface; prism keeps the wallpaper look untouched
+    readonly property bool flat: Themes.active && Themes.flat
+    readonly property color fg: flat ? Theme.fg : "white"
     Component.onCompleted: revealAnim.start()
     NumberAnimation {
         id: revealAnim
@@ -111,12 +115,21 @@ Item {
     // ---- backdrop ----
     Rectangle {
         anchors.fill: parent
-        color: "black"
+        color: root.flat ? Theme.surfaceContainer : "black"
+    }
+    // full-screen frame, the system24 "window border" look
+    Rectangle {
+        visible: root.flat
+        anchors.fill: parent
+        anchors.margins: 10
+        color: "transparent"
+        border.width: Theme.borderWidth
+        border.color: Theme.border
     }
     Image {
         id: wall
         anchors.fill: parent
-        source: Theme.wallpaperUrl
+        source: root.flat ? "" : Theme.wallpaperUrl
         fillMode: Image.PreserveAspectCrop
         sourceSize.width: 1280
         asynchronous: true
@@ -124,6 +137,7 @@ Item {
     }
     MultiEffect {
         anchors.fill: parent
+        visible: !root.flat
         source: wall
         blurEnabled: true
         blur: root.reveal
@@ -155,7 +169,7 @@ Item {
                 font.family: Theme.display
                 font.pixelSize: 105
                 font.weight: Font.Black
-                color: "white"
+                color: root.fg
                 visible: false
                 layer.enabled: true
                 topPadding: 15
@@ -193,7 +207,7 @@ Item {
             font.pixelSize: 20
             font.weight: Font.Bold
             font.letterSpacing: 6
-            color: "white"
+            color: root.fg
         }
     }
 
@@ -217,7 +231,7 @@ Item {
             text: Config.user.name
             font.pixelSize: 22
             font.weight: Font.Black
-            color: "white"
+            color: root.fg
         }
 
         Item {
@@ -234,7 +248,7 @@ Item {
                 placeholder: root.preview ? "Preview — Esc to close" : "Password"
                 accent: root.error !== "" ? Theme.error : Theme.accent(0)
                 radius: Theme.rad(26)
-                color: Qt.rgba(0, 0, 0, 0.45)
+                color: root.flat ? Theme.alpha(Theme.fg, 0.08) : Qt.rgba(0, 0, 0, 0.45)
                 fontSize: 16
                 onAccepted: root.submit()
                 onEscaped: if (root.preview) root.cancelled()
@@ -253,7 +267,7 @@ Item {
         Txt {
             Layout.alignment: Qt.AlignHCenter
             text: root.error !== "" ? root.error : (root.busy ? "Checking…" : "Enter to unlock")
-            color: root.error !== "" ? Theme.error : Qt.rgba(1, 1, 1, 0.6)
+            color: root.error !== "" ? Theme.error : (root.flat ? Theme.fgDim : Qt.rgba(1, 1, 1, 0.6))
             font.pixelSize: 12
         }
     }
@@ -275,7 +289,7 @@ Item {
             }
             Txt {
                 text: Power.percent + "%"
-                color: "white"
+                color: root.fg
             }
             Icon {
                 visible: Weather.ready
@@ -285,7 +299,7 @@ Item {
             Txt {
                 visible: Weather.ready
                 text: Weather.tempText + " " + Weather.desc
-                color: "white"
+                color: root.fg
             }
         }
         Item { Layout.fillWidth: true }
@@ -294,13 +308,13 @@ Item {
             spacing: 10
             Txt {
                 text: Media.title + (Media.artist ? " — " + Media.artist : "")
-                color: "white"
+                color: root.fg
                 Layout.maximumWidth: 420
             }
             IconBtn {
                 icon: "skip_previous"
                 size: 32
-                iconColor: "white"
+                iconColor: root.fg
                 onClicked: Media.previous()
             }
             IconBtn {
@@ -313,7 +327,7 @@ Item {
             IconBtn {
                 icon: "skip_next"
                 size: 32
-                iconColor: "white"
+                iconColor: root.fg
                 onClicked: Media.next()
             }
         }
