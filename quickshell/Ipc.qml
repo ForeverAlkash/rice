@@ -115,15 +115,26 @@ Scope {
     }
 
     // `theme install <url>`: curl the JSON into themes/, check it is a theme,
-    // refresh the picker. Started from the IPC handler below.
+    // fetch the fonts the theme ships (same URL base), refresh the picker.
+    // Started from the IPC handler below.
+    function themeFinish(fontsOk, fontsN) {
+        Themes.load();
+        if (fontsOk || fontsN === 0)
+            Notifs.local("Theme installed", themeDl.name + " — pick it in Settings → Theme", "brush", 1);
+        else
+            Notifs.local("Theme installed", themeDl.name + " — but some fonts failed to fetch", "brush", 1);
+    }
+
     Process {
         id: themeDl
         property string name: ""
+        property string urlBase: ""
         onExited: code => {
             if (code !== 0) {
                 Notifs.local("Theme install failed", "Couldn't reach the URL", "alert", 1);
                 return;
             }
+            themeCheck.urlBase = urlBase;
             themeCheck.path = Themes.dir + "/" + name;
             themeCheck.running = true;
         }
@@ -132,24 +143,42 @@ Scope {
     Process {
         id: themeCheck
         property string path: ""
+        property string urlBase: ""
         command: ["cat", themeCheck.path]
         stdout: StdioCollector {
             onStreamFinished: {
-                let ok = false;
+                let j = null;
                 try {
-                    const j = JSON.parse(text);
-                    ok = !!j && typeof j === "object" && !!j.colors && !!j.map;
+                    j = JSON.parse(text);
                 } catch (e) {}
-                if (ok) {
-                    Themes.load();
-                    Notifs.local("Theme installed", themeDl.name + " — pick it in Settings → Theme", "brush", 1);
-                } else {
+                if (!j || typeof j !== "object" || !j.colors || !j.map) {
                     themeRm.path = themeCheck.path;
                     themeRm.running = true;
                     Notifs.local("Theme install failed", themeDl.name + " is not a theme file (needs \"colors\" and \"map\")", "alert", 1);
+                    return;
                 }
+                // the theme's own font files, fetched from the same place as the theme
+                const fonts = (j.fonts ?? []).filter(f => typeof f === "string" && f.indexOf("..") === -1 && /^[\w.-]+(\/[\w.-]+)*$/.test(f));
+                if (fonts.length === 0) {
+                    themeFinish(true, 0);
+                    return;
+                }
+                const argv = ["sh", "-c", "fail=0; while [ $# -gt 1 ]; do curl -fsSL --create-dirs --max-time 20 -o \"$2\" \"$1\" || fail=1; shift 2; done; exit $fail", "sh"];
+                for (const f of fonts) {
+                    argv.push(themeCheck.urlBase + "/" + f);
+                    argv.push(Themes.dir + "/" + f);
+                }
+                themeFonts.n = fonts.length;
+                themeFonts.command = argv;
+                themeFonts.running = true;
             }
         }
+    }
+
+    Process {
+        id: themeFonts
+        property int n: 0
+        onExited: code => themeFinish(code === 0, n)
     }
 
     Process {
@@ -190,6 +219,7 @@ Scope {
             if (!name.endsWith(".json"))
                 name += ".json";
             themeDl.name = name;
+            themeDl.urlBase = String(url).split("?")[0].split("#")[0].replace(/\/[^/]*$/, "");
             themeDl.command = ["sh", "-c", 'curl -fsSL --max-time 20 -o "$1" "$2"', "t", Themes.dir + "/" + name, url];
             themeDl.running = true;
         }

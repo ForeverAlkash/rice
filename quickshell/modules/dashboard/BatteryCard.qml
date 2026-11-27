@@ -4,26 +4,13 @@ import qs.common
 import qs.services
 import qs.widgets
 
-// Battery: charge level, live watts, time estimate and a discharge curve.
-// Fixed size.
+// Battery: charge level, live watts, time estimate and a level curve — the
+// 15-minute history from the Power service, drawn like the System tab's
+// trend lines. Fixed size.
 Card {
     id: root
 
     implicitHeight: 120
-
-    // level history for the curve, one sample per 5 s (5 minutes window)
-    property var hist: []
-
-    Timer {
-        interval: 5000
-        running: true
-        repeat: true
-        onTriggered: {
-            const h = root.hist.slice(-59);
-            h.push(Power.level);
-            root.hist = h;
-        }
-    }
 
     RowLayout {
         anchors.top: parent.top
@@ -69,9 +56,10 @@ Card {
         anchors.bottom: parent.bottom
         anchors.margins: 14
         height: 38
-        values: root.hist
-        capacity: 60
+        values: Power.levelHistory
+        capacity: Power.historySize
         maxValue: 1
+        lineWidth: 1.5
         color: Power.charging ? Theme.primary : Theme.accent(3)
     }
 }

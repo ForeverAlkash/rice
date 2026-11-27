@@ -25,6 +25,18 @@ Singleton {
     readonly property real timeLeft: charging ? (dev?.timeToFull ?? 0) : (dev?.timeToEmpty ?? 0)
     readonly property real rate: Math.abs(dev?.changeRate ?? 0)
 
+    // 15-minute level history for the battery card's curve (one sample per 5 s);
+    // lives in the service so it survives dashboard reloads
+    readonly property int historySize: 180
+    property var levelHistory: []
+    Timer {
+        interval: 5000
+        repeat: true
+        running: true
+        triggeredOnStart: true
+        onTriggered: root.levelHistory = root.levelHistory.slice(-(root.historySize - 1)).concat(root.level)
+    }
+
     readonly property string icon: {
         if (charging)
             return "battery_charging";

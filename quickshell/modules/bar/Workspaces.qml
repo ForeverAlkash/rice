@@ -149,8 +149,9 @@ Item {
                             required property string modelData
                             size: 16
                             source: Hypr.iconForKey(modelData)
-                            fallbackColor: ws.active ? Theme.on(ws.accent) : ws.accent
-                            opacity: ws.active ? 1 : 0.85
+                            // ws can be mid-teardown on a reload: don't touch it then
+                            fallbackColor: ws ? (ws.active ? Theme.on(ws.accent) : ws.accent) : Theme.fg
+                            opacity: ws && ws.active ? 1 : 0.85
                             scale: hover.hovered ? 1.15 : 1
                             Behavior on scale { NumAnim { duration: Motion.fast; easing.bezierCurve: Motion.spatialFast } }
                         }

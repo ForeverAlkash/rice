@@ -160,7 +160,44 @@ Singleton {
         }
     }
 
-    Component.onCompleted: root.load()
+    // paint a file theme before any async IO lands: config.json + the theme
+    // file are read synchronously here (blocking FileViews), so the very first
+    // frame is themed — no prism flash on boot. The watched FileView load
+    // confirms it right after.
+    function bootSync() {
+        if (root.t)
+            return;
+        try {
+            const cfg = JSON.parse(bootConfig.text() || "{}");
+            const sel = String(cfg.user?.theme ?? "prism");
+            if (sel === "prism" || sel === "Dynamic" || !/^[\w.-]+$/.test(sel))
+                return;
+            bootTheme.path = dir + "/" + sel + ".json";
+            const txt = bootTheme.text();
+            if (txt)
+                apply(txt);
+        } catch (e) {}
+    }
+
+    // blocking, one-shot boot readers (never watched)
+    FileView {
+        id: bootConfig
+        path: Config.shellDir + "/config.json"
+        preload: true
+        blockLoading: true
+        printErrors: false
+    }
+    FileView {
+        id: bootTheme
+        preload: true
+        blockLoading: true
+        printErrors: false
+    }
+
+    Component.onCompleted: {
+        bootSync();
+        root.load();
+    }
 
     // ---- colours ------------------------------------------------------------
     // `map` and `accents` entries name a colour from `colors`, or are a colour

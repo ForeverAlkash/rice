@@ -113,6 +113,9 @@ Singleton {
     FileView {
         id: status
         path: root.statusPath
+        // the tracker writes this periodically: a missing file is the normal
+        // state, not an error worth a warn per reload
+        printErrors: false
         onLoaded: {
             try {
                 const s = JSON.parse(text());

@@ -82,7 +82,8 @@ A theme JSON on the web installs straight into the picker:
 qs ipc call theme install https://raw.githubusercontent.com/ForeverAlkash/system24/main/system24.json
 ```
 
-It downloads into `themes/`, is checked to be a theme, and shows up in
+It downloads into `themes/`, is checked to be a theme, fetches the fonts the
+theme ships (its `fonts` list, from the same place) and shows up in
 dashboard → Settings → Theme (a notification confirms). Re-running with the
 same URL updates the file.
 
