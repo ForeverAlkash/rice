@@ -193,6 +193,33 @@ Scope {
             themeDl.command = ["sh", "-c", 'curl -fsSL --max-time 20 -o "$1" "$2"', "t", Themes.dir + "/" + name, url];
             themeDl.running = true;
         }
+        // remove a theme file by name; the active theme falls back to prism first
+        function uninstall(name: string): void {
+            const n = String(name).trim();
+            if (n === "prism" || n === "Dynamic" || !/^[\w.-]+$/.test(n)) {
+                Notifs.local("Theme uninstall failed", "No such theme: \"" + n + "\"", "alert", 1);
+                return;
+            }
+            if (!Themes.files.includes(n)) {
+                Notifs.local("Theme uninstall failed", n + " is not installed", "alert", 1);
+                return;
+            }
+            if (Themes.active && Themes.selected === n)
+                Config.user.theme = "prism";
+            themeUninstall.name = n;
+            themeUninstall.running = true;
+        }
+    }
+
+    Process {
+        id: themeUninstall
+        property string name: ""
+        command: ["rm", "-f", Themes.dir + "/" + name + ".json"]
+        onExited: code => {
+            Themes.load();
+            if (code === 0)
+                Notifs.local("Theme removed", themeUninstall.name + " is gone from themes/", "delete_outline", 1);
+        }
     }
 
     IpcHandler {
