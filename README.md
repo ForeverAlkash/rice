@@ -57,7 +57,7 @@ install.sh   — one-command install
 
 ### Install
 
-Clean Arch, no DE:
+Clean Arch, no DE (NixOS and other distros — below):
 
 ```bash
 git clone https://github.com/ForeverAlkash/rice.git ~/rice
@@ -73,6 +73,43 @@ The script:
 5. checks the optional launcher AI (ollama) and prints what to install if you want it
 
 Login: `exec Hyprland` in `~/.zprofile`. Keybind cheat sheet — `SUPER + /`.
+
+#### NixOS
+
+Tested on a fork with Hyprland 0.57 + Quickshell 0.3. Link the config folders from your
+clone instead of copying them — quickshell writes state into its own folder, so the link
+must point at a writable path (out of the Nix store):
+
+```nix
+# inside home-manager.users.<you>
+xdg.configFile = lib.genAttrs
+  [ "quickshell" "matugen" "kitty" "gtk-3.0" "gtk-4.0" "qt6ct" "cava" "btop" "fastfetch" "easyeffects" ]
+  (d: { source = config.lib.file.mkOutOfStoreSymlink "/home/<you>/rice/${d}"; });
+
+# system level
+security.pam.services.hyprlock-password = { };                  # the lock screen's password path
+services.logind.extraConfig = "HandlePowerKey=ignore";          # power button -> shell menu
+```
+
+Hyprland, quickshell, matugen, awww, cava and the rest come from nixpkgs — the installer's
+package list is the shopping list; wallpapers pull from
+[upstream prism-shell](https://github.com/Jack02134x/prism-shell).
+
+#### Other distros
+
+From the clone root. Packages first (Debian: Hyprland 0.55+ and quickshell are only in
+trixie-backports/forky/sid; matugen and awww aren't packaged — take them from their
+upstreams), then:
+
+```sh
+for d in hypr quickshell matugen kitty gtk-3.0 gtk-4.0 qt6ct cava btop fastfetch easyeffects; do cp -rT "$d" ~/.config/"$d"; done
+cp -t ~/.config/ libinput-gestures.conf kdeglobals dolphinrc mimeapps.list user-dirs.dirs QtProject.conf
+cp quickshell/config.example.json ~/.config/quickshell/config.json
+# the configs carry my home as absolute paths — point them at yours
+for f in matugen/config.toml hypr/hyprland.lua gtk-3.0/bookmarks QtProject.conf; do sed -i "s|/home/[^/]*|$HOME|g" ~/.config/"$f"; done
+sed -i "s|/home/[^/]*|$HOME|g" ~/.config/quickshell/config.json
+printf 'auth        required    pam_unix.so\naccount     required    pam_unix.so\n' | sudo tee /etc/pam.d/hyprlock-password
+```
 
 ### Credits
 
@@ -135,7 +172,7 @@ install.sh   — установка одной командой
 
 ### Установка
 
-Чистый Arch, без DE:
+Чистый Arch, без DE (NixOS и другие дистрибутивы — ниже):
 
 ```bash
 git clone https://github.com/ForeverAlkash/rice.git ~/rice
@@ -151,6 +188,42 @@ cd ~/rice && ./install.sh
 5. проверяет опциональный AI-лаунчер (ollama) и подсказывает, что поставить, если он нужен
 
 Логин: `exec Hyprland` в `~/.zprofile`. Шпаргалка по клавишам — `SUPER + /`.
+
+#### NixOS
+
+Протестировано на форке с Hyprland 0.57 + Quickshell 0.3. Папки конфигов из клона лучше
+линковать, а не копировать — quickshell пишет своё состояние в свою же папку, поэтому
+линк должен вести на записываемый путь (вне nix-стора):
+
+```nix
+# внутри home-manager.users.<you>
+xdg.configFile = lib.genAttrs
+  [ "quickshell" "matugen" "kitty" "gtk-3.0" "gtk-4.0" "qt6ct" "cava" "btop" "fastfetch" "easyeffects" ]
+  (d: { source = config.lib.file.mkOutOfStoreSymlink "/home/<you>/rice/${d}"; });
+
+# системный уровень
+security.pam.services.hyprlock-password = { };                  # парольный путь локскрина
+services.logind.extraConfig = "HandlePowerKey=ignore";          # кнопка питания -> меню шелла
+```
+
+Hyprland, quickshell, matugen, awww, cava и остальное берутся из nixpkgs — список пакетов
+установщика и есть список покупок; обои качаются из
+[upstream prism-shell](https://github.com/Jack02134x/prism-shell).
+
+#### Другие дистрибутивы
+
+Из корня клона. Сначала пакеты (Debian: Hyprland 0.55+ и quickshell есть только в
+trixie-backports/forky/sid; matugen и awww не запакованы — брать из их upstream), потом:
+
+```sh
+for d in hypr quickshell matugen kitty gtk-3.0 gtk-4.0 qt6ct cava btop fastfetch easyeffects; do cp -rT "$d" ~/.config/"$d"; done
+cp -t ~/.config/ libinput-gestures.conf kdeglobals dolphinrc mimeapps.list user-dirs.dirs QtProject.conf
+cp quickshell/config.example.json ~/.config/quickshell/config.json
+# в конфигах захардкожен мой домашний путь — перепиши на свой
+for f in matugen/config.toml hypr/hyprland.lua gtk-3.0/bookmarks QtProject.conf; do sed -i "s|/home/[^/]*|$HOME|g" ~/.config/"$f"; done
+sed -i "s|/home/[^/]*|$HOME|g" ~/.config/quickshell/config.json
+printf 'auth        required    pam_unix.so\naccount     required    pam_unix.so\n' | sudo tee /etc/pam.d/hyprlock-password
+```
 
 ### Благодарности
 

@@ -1,22 +1,23 @@
 #!/usr/bin/env bash
-# rice installer (Arch only): Hyprland + Prism (Quickshell) + the configs in this repo.
+# rice installer: Hyprland + Prism (Quickshell) + the configs in this repo.
 #
 #   git clone https://github.com/ForeverAlkash/rice.git rice && cd rice && ./install.sh
 #
 # What it does:
-#   1. checks: Arch, not root
-#   2. one pacman transaction: Hyprland, Quickshell, matugen, PipeWire, NetworkManager,
-#      kitty, thunar, fonts, icons, easyeffects, cava, btop, fastfetch, mpv, gestures
+#   1. checks: not root, which distro
+#   2. on Arch (pacman): one pacman transaction with Hyprland, Quickshell, matugen,
+#      PipeWire, NetworkManager, kitty, thunar, fonts, icons, easyeffects, gestures;
+#      on other distros nothing is installed — the package list is in README
 #   3. copies the configs from this repo into ~/.config (existing ones are backed up),
 #      rewrites the author's absolute paths to your home, seeds config.json from
 #      config.example.json, adds the pam file for the lock screen and the logind
-#      drop-in for the power button
+#      drop-in for the power button (NixOS: printed as declarative options instead)
 #   4. downloads wallpapers from upstream prism-shell if they are missing
 #   5. ydotool daemon + input group for touchpad swipe gestures
 #   6. checks the optional launcher AI (ollama) and prints how to enable it
 #
 # Run it without sudo; it asks for your password when it needs it.
-# Other distros: install the packages yourself and do steps 3-5 by hand (see README).
+# NixOS and other distros: see README ("NixOS" / "Other distros") for the manual route.
 
 set -euo pipefail
 
@@ -30,7 +31,11 @@ warn() { printf "${C_Y} !${C_0} %s\n" "$*"; }
 die()  { printf "${C_R} ✘${C_0} %s\n" "$*"; exit 1; }
 
 (( EUID )) || die "do not run this as root"
-grep -qi '^ID=arch' /etc/os-release || die "this installer is for Arch only; see README for other distros"
+
+ID="unknown"; . /etc/os-release 2>/dev/null && ID="${ID:-unknown}"
+ARCH=0;    command -v pacman >/dev/null    && ARCH=1
+SYSTEMD=0; command -v systemctl >/dev/null && SYSTEMD=1
+NIXOS=0;   [[ $ID == nixos ]]              && NIXOS=1
 
 # ---------------------------------------------------------------- packages --
 PKGS=(
@@ -54,13 +59,17 @@ PKGS=(
     qt6ct easyeffects btop fastfetch mpv
     libinput-gestures ydotool
 )
-missing=()
-for p in "${PKGS[@]}"; do pacman -Q "$p" &>/dev/null || missing+=("$p"); done
-if ((${#missing[@]})); then
-    echo "installing: ${missing[*]}"
-    sudo pacman -S --needed --noconfirm "${missing[@]}"
+if (( ARCH )); then
+    missing=()
+    for p in "${PKGS[@]}"; do pacman -Q "$p" &>/dev/null || missing+=("$p"); done
+    if ((${#missing[@]})); then
+        echo "installing: ${missing[*]}"
+        sudo pacman -S --needed --noconfirm "${missing[@]}"
+    else
+        ok "all packages are already installed"
+    fi
 else
-    ok "all packages are already installed"
+    warn "$ID: skipping pacman — install this list yourself (README, \"Other distros\"); continuing with configs"
 fi
 
 # ---------------------------------------------------------------- configs ---
@@ -100,7 +109,7 @@ command -v firefox >/dev/null || warn "config.json uses firefox as the browser; 
 # forced; tell the user what to do if they want it
 MODEL="$(python3 -c "import json;print(json.load(open('$CFG/quickshell/config.json'))['ai']['model'])" 2>/dev/null || echo "codeqwen:7b")"
 if ! command -v ollama >/dev/null; then
-    warn "launcher AI wants ollama: sudo pacman -S ollama && systemctl --user enable --now ollama && ollama pull $MODEL"
+    warn "launcher AI wants ollama — install it your distro's way, then: systemctl --user enable --now ollama && ollama pull $MODEL"
 elif ! systemctl --user is-active --quiet ollama 2>/dev/null; then
     warn "ollama is installed but the service is off: systemctl --user enable --now ollama (then: ollama pull $MODEL)"
 elif ! ollama list 2>/dev/null | grep -q "^$MODEL"; then
@@ -111,8 +120,11 @@ fi
 
 # -------------------------------------------------------------------- pam ----
 # the lock screen's password path uses its own pam config; the hyprlock
-# package ships one for hyprlock but not for hyprlock-password
-if [[ ! -f /etc/pam.d/hyprlock-password ]]; then
+# package ships one for hyprlock but not for hyprlock-password. On NixOS /etc
+# is declarative — print the option instead of writing the file.
+if (( NIXOS )); then
+    warn "NixOS: declare the lock screen's pam — security.pam.services.hyprlock-password = { }; (README, \"NixOS\")"
+elif (( SYSTEMD )) && [[ ! -f /etc/pam.d/hyprlock-password ]]; then
     sudo tee /etc/pam.d/hyprlock-password >/dev/null <<'PAM'
 # password-only auth for the Prism lock screen
 auth        required    pam_unix.so
@@ -124,30 +136,42 @@ fi
 # ------------------------------------------------------------- power button --
 # the shell binds XF86PowerOff to the power menu; logind must leave the key
 # alone for that to work (a long press is still a hardware force-off)
-sudo mkdir -p /etc/systemd/logind.conf.d
-printf '[Login]\n# rice: the power button opens the shell power menu (bound in prism-binds.lua)\nHandlePowerKey=ignore\n' \
-    | sudo tee /etc/systemd/logind.conf.d/rice-power.conf >/dev/null
-systemctl kill -s HUP systemd-logind 2>/dev/null || true
-ok "power button: logind ignores it, the shell opens the power menu"
+if (( NIXOS )); then
+    warn "NixOS: give the button to the shell — services.logind.extraConfig = \"HandlePowerKey=ignore\"; (README, \"NixOS\")"
+elif (( SYSTEMD )); then
+    sudo mkdir -p /etc/systemd/logind.conf.d
+    printf '[Login]\n# rice: the power button opens the shell power menu (bound in prism-binds.lua)\nHandlePowerKey=ignore\n' \
+        | sudo tee /etc/systemd/logind.conf.d/rice-power.conf >/dev/null
+    systemctl kill -s HUP systemd-logind 2>/dev/null || true
+    ok "power button: logind ignores it, the shell opens the power menu"
+fi
 
 # ---------------------------------------------------------------- wallpaper --
 # the repo doesn't track wallpapers (heavy); upstream prism-shell carries them
 if [[ ! -d $CFG/quickshell/wallpapers || -z $(ls -A "$CFG/quickshell/wallpapers" 2>/dev/null) ]]; then
-    echo "downloading wallpapers from prism-shell…"
-    tmp="$(mktemp -d)"
-    git clone --depth 1 https://github.com/Jack02134x/prism-shell.git "$tmp/prism"
-    mkdir -p "$CFG/quickshell/wallpapers"
-    cp -r "$tmp/prism/wallpapers/." "$CFG/quickshell/wallpapers/" 2>/dev/null || true
-    rm -rf "$tmp"
-    ok "wallpapers -> $CFG/quickshell/wallpapers"
+    if command -v git >/dev/null; then
+        echo "downloading wallpapers from prism-shell…"
+        tmp="$(mktemp -d)"
+        git clone --depth 1 https://github.com/Jack02134x/prism-shell.git "$tmp/prism"
+        mkdir -p "$CFG/quickshell/wallpapers"
+        cp -r "$tmp/prism/wallpapers/." "$CFG/quickshell/wallpapers/" 2>/dev/null || true
+        rm -rf "$tmp"
+        ok "wallpapers -> $CFG/quickshell/wallpapers"
+    else
+        warn "no git — grab wallpapers from github.com/Jack02134x/prism-shell into $CFG/quickshell/wallpapers"
+    fi
 fi
 
 # ---------------------------------------------------------------- gestures --
 # touchpad swipes become mouse4/5 (back/forward) via libinput-gestures + ydotool
-getent group input >/dev/null || sudo groupadd input
-sudo gpasswd -a "$USER" input 2>/dev/null || true
-sudo systemctl enable --now ydotool 2>/dev/null || true
-ok "gestures: user joined input, ydotool is up (re-login applies the group)"
+if (( SYSTEMD )); then
+    getent group input >/dev/null || sudo groupadd input
+    sudo gpasswd -a "$USER" input 2>/dev/null || true
+    sudo systemctl enable --now ydotool 2>/dev/null || true
+    ok "gestures: user joined input, ydotool is up (re-login applies the group)"
+else
+    warn "gestures need systemd — set up libinput-gestures + ydotool manually"
+fi
 
 xdg-user-dirs-update >/dev/null 2>&1 || true
 
