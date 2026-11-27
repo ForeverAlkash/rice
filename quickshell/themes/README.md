@@ -43,3 +43,21 @@ example — it ports refact0r's system24 palette verbatim.
 
 Fonts live in `themes/fonts/` and are listed in `fonts` so Quickshell loads
 them before any text renders.
+
+## Install one by URL
+
+A theme JSON on the web installs straight into the picker:
+
+```bash
+qs ipc call theme install https://raw.githubusercontent.com/ForeverAlkash/system24/main/system24.json
+```
+
+It downloads into `themes/`, is checked to be a theme, and shows up in
+dashboard → Settings → Theme (a notification confirms). Re-running with the
+same URL updates the file.
+
+## Share yours
+
+A theme is one JSON (plus font files if you ship any) — PR it into this
+folder, or publish it anywhere and add a row to the
+[wiki's theme list](https://github.com/ForeverAlkash/rice/wiki/Theme-list).

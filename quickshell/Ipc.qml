@@ -114,6 +114,50 @@ Scope {
         }
     }
 
+    // `theme install <url>`: curl the JSON into themes/, check it is a theme,
+    // refresh the picker. Started from the IPC handler below.
+    Process {
+        id: themeDl
+        property string name: ""
+        onExited: code => {
+            if (code !== 0) {
+                Notifs.local("Theme install failed", "Couldn't reach the URL", "alert", 1);
+                return;
+            }
+            themeCheck.path = Themes.dir + "/" + name;
+            themeCheck.running = true;
+        }
+    }
+
+    Process {
+        id: themeCheck
+        property string path: ""
+        command: ["cat", themeCheck.path]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                let ok = false;
+                try {
+                    const j = JSON.parse(text);
+                    ok = !!j && typeof j === "object" && !!j.colors && !!j.map;
+                } catch (e) {}
+                if (ok) {
+                    Themes.load();
+                    Notifs.local("Theme installed", themeDl.name + " — pick it in Settings → Theme", "brush", 1);
+                } else {
+                    themeRm.path = themeCheck.path;
+                    themeRm.running = true;
+                    Notifs.local("Theme install failed", themeDl.name + " is not a theme file (needs \"colors\" and \"map\")", "alert", 1);
+                }
+            }
+        }
+    }
+
+    Process {
+        id: themeRm
+        property string path: ""
+        command: ["rm", "-f", themeRm.path]
+    }
+
     IpcHandler {
         target: "theme"
         function toggle(): void {
@@ -131,6 +175,23 @@ Scope {
         }
         function cycle(): void {
             Themes.cycle();
+        }
+        // download a theme JSON by url; the name is the URL's basename
+        function install(url: string): void {
+            if (themeDl.running || themeCheck.running) {
+                Notifs.local("Theme install failed", "Another install is still running", "alert", 1);
+                return;
+            }
+            let name = String(url).split("?")[0].split("#")[0].split("/").pop() || "";
+            if (!/^[\w.-]+$/.test(name)) {
+                Notifs.local("Theme install failed", "The URL doesn't end with a file name", "alert", 1);
+                return;
+            }
+            if (!name.endsWith(".json"))
+                name += ".json";
+            themeDl.name = name;
+            themeDl.command = ["sh", "-c", 'curl -fsSL --max-time 20 -o "$1" "$2"', "t", Themes.dir + "/" + name, url];
+            themeDl.running = true;
         }
     }
 

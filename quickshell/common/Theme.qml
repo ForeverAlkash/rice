@@ -225,13 +225,21 @@ Singleton {
     }
 
     function accent(i) {
-        // a theme brings a fixed order of its own
+        // a theme brings a fixed order of its own; the quantizer's is null for a
+        // moment at startup/reload — fall back to primary for those frames
         const s = Themes.active ? Themes.spectrum : spectrum;
-        const n = s.length;
+        const n = s === null ? 0 : s.length;
+        if (n === 0)
+            return primary;
         return s[((i % n) + n) % n];
     }
     function accentDeep(i) {
-        const n = spectrumDeep.length;
+        const n = spectrumDeep === null ? 0 : spectrumDeep.length;
+        if (n === 0) {
+            // same derivation as spectrumDeep, straight from primary
+            const c = primary;
+            return Qt.hsla(c.hslHue < 0 ? 0 : c.hslHue, Math.min(1, c.hslSaturation * 0.8), isLight ? 0.8 : 0.32, 1);
+        }
         return spectrumDeep[((i % n) + n) % n];
     }
     // stable accent for a string (app names etc.)
