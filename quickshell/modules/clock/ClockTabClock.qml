@@ -84,7 +84,7 @@ Flickable {
             visible: Chrono.d.settings.fast
             implicitWidth: badge.implicitWidth + 24
             implicitHeight: 26
-            radius: 13
+            radius: Theme.rad(13)
             color: Theme.alpha(root.peeking ? Theme.tertiary : Theme.primary, 0.16)
             Txt {
                 id: badge

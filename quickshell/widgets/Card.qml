@@ -8,11 +8,18 @@ Rectangle {
     property int delay: 0
     property bool animateIn: true
     property bool shown: true
+    readonly property alias hovered: hover.hovered
 
     radius: Theme.r.lg
     gradient: TintGradient { base: Theme.surfaceContainer; alpha: 0.9; amount: 0.1; orientation: Gradient.Vertical }
-    border.width: 1
-    border.color: Theme.alpha(Theme.outlineVariant, 0.6)
+    // weight and colour come from the theme (prism: the same 1px hairline as before)
+    border.width: Theme.borderWidth
+    border.color: hover.hovered ? Theme.borderHover : Theme.border
+    Behavior on border.color { ColAnim { duration: Motion.fast } }
+
+    HoverHandler {
+        id: hover
+    }
 
     opacity: 0
     transform: Translate { id: tr; y: 18 }

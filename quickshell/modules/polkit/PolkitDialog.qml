@@ -34,6 +34,8 @@ Scope {
             height: col.implicitHeight + 44
             radius: Theme.r.xl
             gradient: TintGradient { alpha: 0.97; amount: 0.14 }
+            border.width: Theme.edgeWidth
+            border.color: Theme.border
             opacity: win.progress
             scale: 0.9 + 0.1 * win.progress
 
@@ -58,7 +60,7 @@ Scope {
                     Rectangle {
                         implicitWidth: 52
                         implicitHeight: 52
-                        radius: 16
+                        radius: Theme.rad(16)
                         color: Theme.alpha(Theme.accent(0), 0.2)
                         Icon {
                             anchors.centerIn: parent

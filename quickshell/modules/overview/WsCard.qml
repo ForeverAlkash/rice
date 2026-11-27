@@ -59,7 +59,7 @@ Item {
         Rectangle {
             implicitWidth: badgeRow.implicitWidth + 10
             implicitHeight: 18
-            radius: 6
+            radius: Theme.rad(6)
             color: card.accent
             Row {
                 id: badgeRow
@@ -101,7 +101,7 @@ Item {
         y: 26
         width: win.cardW
         height: win.cardH
-        radius: 14
+        radius: Theme.rad(14)
         color: Theme.surfaceLowest
         border.width: card.selected || drop.containsDrag ? 3 : (card.current ? 2 : 1)
         border.color: card.selected || drop.containsDrag ? card.accent : card.current ? Theme.alpha(card.accent, 0.7) : Theme.alpha(Theme.outline, 0.3)
@@ -158,7 +158,7 @@ Item {
 
                     Rectangle {
                         anchors.fill: parent
-                        radius: 6
+                        radius: Theme.rad(6)
                         color: Theme.surfaceHigh
                         border.width: wndHover.hovered ? 2 : 1
                         border.color: wndHover.hovered ? card.accent : Theme.alpha(Theme.outline, 0.5)

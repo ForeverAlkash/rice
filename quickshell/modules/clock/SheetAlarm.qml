@@ -120,7 +120,7 @@ ColumnLayout {
                 readonly property bool on: ((root.a?.days ?? 0) & (1 << modelData)) !== 0
                 Layout.fillWidth: true
                 implicitHeight: 38
-                radius: on ? Theme.r.md : height / 2
+                radius: on ? Theme.r.md : Theme.rad(height / 2)
                 color: on ? Theme.primary : Theme.alpha(Theme.fg, 0.06)
                 Behavior on radius { NumAnim {} }
                 Behavior on color { ColAnim {} }

@@ -14,7 +14,7 @@ Rectangle {
     z: 1000
     implicitWidth: label.implicitWidth + 18
     implicitHeight: label.implicitHeight + 10
-    radius: 8
+    radius: Theme.rad(8)
     color: Theme.inverseSurface
     opacity: show && text !== "" ? 1 : 0
     scale: opacity > 0 ? 1 : 0.85

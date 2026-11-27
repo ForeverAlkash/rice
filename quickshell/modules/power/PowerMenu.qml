@@ -113,7 +113,7 @@ Overlay {
             anchors.centerIn: parent
             width: 470
             height: 470
-            radius: width / 2
+            radius: Theme.rad(width / 2)
             color: "transparent"
             border.width: 2
             border.color: Theme.alpha(Theme.accent(win.actions[win.selected].c), 0.35)
@@ -123,7 +123,7 @@ Overlay {
             anchors.centerIn: parent
             width: 300
             height: 300
-            radius: width / 2
+            radius: Theme.rad(width / 2)
             color: "transparent"
             border.width: 1
             border.color: Qt.rgba(1, 1, 1, 0.08)
@@ -178,7 +178,7 @@ Overlay {
                     anchors.centerIn: parent
                     width: btn.sel ? 96 : 80
                     height: width
-                    radius: btn.sel ? 30 : width / 2
+                    radius: Theme.rad(btn.sel ? 30 : width / 2)
                     color: btn.sel ? btn.accent : Theme.alpha(Theme.surface, 0.85)
                     border.width: 2
                     border.color: btn.accent

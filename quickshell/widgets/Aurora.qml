@@ -17,4 +17,6 @@ ShaderEffect {
     readonly property real h: height
 
     fragmentShader: Qt.resolvedUrl("../shaders/aurora.frag.qsb")
+    // flat themes show the plain surface underneath
+    visible: !Themes.flat
 }

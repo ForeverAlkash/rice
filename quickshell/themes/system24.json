@@ -1,0 +1,161 @@
+{
+    "name": "system24",
+    "description": "TUI style: neutral greys, one purple accent, DM Mono, square corners, 2px borders. The colours are the :root block of refact0r's system24, verbatim (https://github.com/refact0r/system24, MIT).",
+
+    "font": {
+        "text": "DM Mono",
+        "display": "DM Mono",
+        "mono": "DM Mono"
+    },
+    "fonts": [
+        "fonts/DMMono-Light.ttf",
+        "fonts/DMMono-Regular.ttf",
+        "fonts/DMMono-Medium.ttf"
+    ],
+
+    "shape": {
+        "rounding": 0,
+        "border": 2,
+        "flat": true,
+        "labels": true
+    },
+
+    "colors": {
+        "text-0": "var(--bg-4)",
+        "text-1": "oklch(95% 0 0)",
+        "text-2": "oklch(85% 0 0)",
+        "text-3": "oklch(75% 0 0)",
+        "text-4": "oklch(60% 0 0)",
+        "text-5": "oklch(40% 0 0)",
+
+        "bg-1": "oklch(31% 0 0)",
+        "bg-2": "oklch(27% 0 0)",
+        "bg-3": "oklch(23% 0 0)",
+        "bg-4": "oklch(19% 0 0)",
+
+        "hover": "oklch(54% 0 0 / 0.1)",
+        "active": "oklch(54% 0 0 / 0.2)",
+        "active-2": "oklch(54% 0 0 / 0.3)",
+
+        "accent-1": "var(--purple-1)",
+        "accent-2": "var(--purple-2)",
+        "accent-3": "var(--purple-3)",
+        "accent-4": "var(--purple-4)",
+        "accent-5": "var(--purple-5)",
+        "accent-new": "var(--red-2)",
+
+        "online": "var(--green-2)",
+        "dnd": "var(--red-2)",
+        "idle": "var(--yellow-2)",
+        "streaming": "var(--purple-2)",
+        "offline": "var(--text-4)",
+
+        "border-light": "var(--hover)",
+        "border": "var(--active)",
+        "border-hover": "var(--accent-2)",
+        "button-border": "hsl(220, 0%, 100%, 0.1)",
+
+        "red-1": "oklch(75% 0.13 0)",
+        "red-2": "oklch(70% 0.13 0)",
+        "red-3": "oklch(65% 0.13 0)",
+        "red-4": "oklch(60% 0.13 0)",
+        "red-5": "oklch(55% 0.13 0)",
+
+        "green-1": "oklch(75% 0.12 170)",
+        "green-2": "oklch(70% 0.12 170)",
+        "green-3": "oklch(65% 0.12 170)",
+        "green-4": "oklch(60% 0.12 170)",
+        "green-5": "oklch(55% 0.12 160)",
+
+        "blue-1": "oklch(75% 0.11 215)",
+        "blue-2": "oklch(70% 0.11 215)",
+        "blue-3": "oklch(65% 0.11 215)",
+        "blue-4": "oklch(60% 0.11 215)",
+        "blue-5": "oklch(55% 0.11 215)",
+
+        "yellow-1": "oklch(80% 0.12 90)",
+        "yellow-2": "oklch(75% 0.12 90)",
+        "yellow-3": "oklch(70% 0.12 90)",
+        "yellow-4": "oklch(65% 0.12 90)",
+        "yellow-5": "oklch(60% 0.12 90)",
+
+        "purple-1": "oklch(75% 0.12 310)",
+        "purple-2": "oklch(70% 0.12 310)",
+        "purple-3": "oklch(65% 0.12 310)",
+        "purple-4": "oklch(60% 0.12 310)",
+        "purple-5": "oklch(55% 0.12 310)"
+    },
+
+    "map": {
+        "background": "bg-3",
+        "surface": "bg-3",
+        "surfaceDim": "bg-3",
+        "surfaceBright": "bg-1",
+        "surfaceLowest": "bg-4",
+        "surfaceLow": "bg-4",
+        "surfaceContainer": "bg-4",
+        "surfaceHigh": "bg-2",
+        "surfaceHighest": "bg-1",
+        "surfaceVariant": "bg-2",
+
+        "fg": "text-3",
+        "fgDim": "text-4",
+        "fgAurora": "text-3",
+        "outline": "text-4",
+        "outlineVariant": "border",
+
+        "primary": "accent-2",
+        "fgPrimary": "text-0",
+        "primaryContainer": "accent-5",
+        "fgPrimaryContainer": "text-1",
+        "primaryFixed": "accent-2",
+        "primaryFixedDim": "accent-2",
+
+        "secondary": "text-3",
+        "fgSecondary": "text-0",
+        "secondaryContainer": "bg-2",
+        "fgSecondaryContainer": "text-1",
+
+        "tertiary": "blue-2",
+        "fgTertiary": "text-0",
+        "tertiaryContainer": "blue-5",
+        "fgTertiaryContainer": "text-1",
+
+        "error": "dnd",
+        "fgError": "text-0",
+        "errorContainer": "red-5",
+        "fgErrorContainer": "text-1",
+
+        "inversePrimary": "accent-5",
+        "inverseSurface": "text-1",
+        "shadow": "#000000",
+        "sourceColor": "accent-2",
+
+        "grad1": "accent-2",
+        "grad2": "accent-2",
+        "grad3": "accent-2",
+
+        "border": "border",
+        "borderHover": "border-hover",
+        "onAccent": "text-0",
+
+        "ok": "online",
+        "warn": "idle",
+        "danger": "accent-new",
+        "dangerDeep": "red-3",
+        "dangerSoft": "red-1"
+    },
+
+    "accents": [
+        "accent-2",
+        "accent-1",
+        "blue-2",
+        "green-2",
+        "yellow-2",
+        "text-4",
+        "yellow-1",
+        "accent-3",
+        "blue-1",
+        "accent-new"
+    ]
+}

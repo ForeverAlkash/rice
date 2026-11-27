@@ -43,7 +43,7 @@ Item {
     readonly property real targetW: {
         switch (mode) {
         case "osd":
-            return Osd.kind === "workspace" ? 230 : 380;
+            return Osd.kind === "workspace" ? 230 : 340;
         case "notif":
             return 460;
         case "track":
@@ -59,7 +59,7 @@ Item {
     readonly property real targetH: {
         switch (mode) {
         case "osd":
-            return Osd.value >= 0 ? 66 : barHeight + 6;
+            return Osd.value >= 0 ? 66 : barHeight;
         case "notif":
             return (peek?.actions?.length ?? 0) > 0 ? 124 : 92;
         case "track":
@@ -116,8 +116,10 @@ Item {
         y: -(height + root.y) * (1 - root.slide)
         width: root.targetW
         height: root.targetH
-        radius: Math.min(height / 2, 28)
+        radius: Theme.rad(Math.min(height / 2, 28))
         gradient: TintGradient { base: Theme.surfaceLowest; alpha: 0.94; amount: 0.2; from: Theme.grad2; to: Theme.grad1 }
+        border.width: Theme.edgeWidth
+        border.color: Theme.border
         scale: tap.pressed ? 0.97 : 1
 
         Behavior on width { NumAnim { duration: Motion.slow; easing.bezierCurve: Motion.spatial } }
@@ -179,7 +181,7 @@ Item {
                 Rectangle {
                     implicitWidth: 4
                     implicitHeight: 4
-                    radius: 2
+                    radius: Theme.rad(2)
                     color: Theme.accent(2)
                 }
                 Txt {
@@ -263,7 +265,7 @@ Item {
                         ClippingRectangle {
                             Layout.preferredWidth: 140
                             Layout.preferredHeight: 140
-                            radius: 18
+                            radius: Theme.rad(18)
                             color: Theme.surfaceHigh
                             Image {
                                 anchors.fill: parent
@@ -385,7 +387,7 @@ Item {
                 Rectangle {
                     Layout.preferredWidth: Osd.value >= 0 ? 44 : root.barHeight - 4
                     Layout.preferredHeight: Layout.preferredWidth
-                    radius: width / 2
+                    radius: Theme.rad(width / 2)
                     color: osdLayer.tint
                     Icon {
                         anchors.centerIn: parent
@@ -409,11 +411,11 @@ Item {
                         visible: Osd.value >= 0
                         Layout.fillWidth: true
                         Layout.preferredHeight: 8
-                        radius: 4
+                        radius: Theme.rad(4)
                         color: Theme.alpha(Theme.fg, 0.12)
                         Rectangle {
                             height: parent.height
-                            radius: 4
+                            radius: Theme.rad(4)
                             width: parent.width * Utils.clamp(Osd.value, 0, 1)
                             Behavior on width { NumAnim { duration: Motion.normal; easing.bezierCurve: Motion.spatial } }
                             gradient: Gradient {
@@ -453,7 +455,7 @@ Item {
                         ClippingRectangle {
                             Layout.preferredWidth: 58
                             Layout.preferredHeight: 58
-                            radius: 14
+                            radius: Theme.rad(14)
                             color: Theme.surfaceHigh
                             Image {
                                 anchors.fill: parent
@@ -531,7 +533,7 @@ Item {
                                 Layout.preferredWidth: 50
                                 Layout.preferredHeight: 50
                                 Layout.alignment: Qt.AlignTop
-                                radius: 16
+                                radius: Theme.rad(16)
                                 color: Theme.alpha(root.peek?.accent ?? Theme.primary, 0.2)
                                 readonly property string iconUrl: root.peek ? Notifs.iconFor(root.peek) : ""
                                 IconImage {
@@ -670,7 +672,7 @@ Item {
     component Disc: Item {
         ClippingRectangle {
             anchors.fill: parent
-            radius: width / 2
+            radius: Theme.rad(width / 2)
             color: Theme.surfaceHigh
             rotation: discSpin.angle
             Image {
@@ -693,7 +695,7 @@ Item {
             anchors.centerIn: parent
             width: 6
             height: 6
-            radius: 3
+            radius: Theme.rad(3)
             color: Theme.surfaceLowest
         }
     }

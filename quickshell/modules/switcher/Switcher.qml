@@ -113,7 +113,7 @@ Overlay {
                         id: frame
                         width: parent.width
                         height: win.cardH
-                        radius: 16
+                        radius: Theme.rad(16)
                         color: Theme.surfaceLowest
                         border.width: card.sel ? 3 : 1
                         border.color: card.sel ? card.accent : Theme.alpha(Theme.outline, 0.35)
@@ -122,7 +122,7 @@ Overlay {
                         ClippingRectangle {
                             anchors.fill: parent
                             anchors.margins: frame.border.width
-                            radius: 13
+                            radius: Theme.rad(13)
                             color: Theme.surfaceHigh
                             ScreencopyView {
                                 id: shot
@@ -146,7 +146,7 @@ Overlay {
                             anchors.margins: 8
                             implicitWidth: wsTxt.implicitWidth + 12
                             implicitHeight: 20
-                            radius: 10
+                            radius: Theme.rad(10)
                             color: card.wsName.startsWith("special:") ? Theme.tertiary : Theme.accent(Number(card.wsName) - 1)
                             Txt {
                                 id: wsTxt

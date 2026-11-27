@@ -75,6 +75,8 @@ Overlay {
         height: col.implicitHeight + 36
         radius: Theme.r.xl
         gradient: TintGradient { alpha: 0.96; amount: 0.14 }
+        border.width: Theme.edgeWidth
+        border.color: Theme.border
         opacity: win.progress
         scale: 0.92 + 0.08 * win.progress
 
@@ -119,7 +121,7 @@ Overlay {
                     readonly property color accent: Theme.accent(index * 2)
                     Layout.fillWidth: true
                     implicitHeight: 52
-                    radius: 16
+                    radius: Theme.rad(16)
                     color: sel ? Theme.alpha(accent, 0.2) : "transparent"
                     border.width: sel ? 1 : 0
                     border.color: Theme.alpha(accent, 0.7)
@@ -133,7 +135,7 @@ Overlay {
                         Rectangle {
                             implicitWidth: 34
                             implicitHeight: 34
-                            radius: 11
+                            radius: Theme.rad(11)
                             color: Theme.alpha(row.accent, 0.18)
                             Icon {
                                 anchors.centerIn: parent

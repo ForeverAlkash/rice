@@ -55,7 +55,7 @@ Item {
         width: Math.max(8, r - l)
         height: 28
         anchors.verticalCenter: parent.verticalCenter
-        radius: 14
+        radius: Theme.rad(14)
         color: Theme.primary
         Behavior on l { NumAnim { duration: root.dir > 0 ? 520 : 240; easing.bezierCurve: Motion.spatial } }
         Behavior on r { NumAnim { duration: root.dir > 0 ? 240 : 520; easing.bezierCurve: Motion.spatial } }
@@ -66,7 +66,7 @@ Item {
             anchors.centerIn: parent
             width: parent.width + 10
             height: parent.height + 8
-            radius: height / 2
+            radius: Theme.rad(height / 2)
             color: Theme.alpha(Theme.primary, 0.25)
         }
     }
@@ -117,7 +117,7 @@ Item {
                 // hover halo
                 Rectangle {
                     anchors.fill: parent
-                    radius: 14
+                    radius: Theme.rad(14)
                     color: ws.accent
                     opacity: hover.hovered && !ws.active ? 0.16 : 0
                     Behavior on opacity { NumAnim { duration: Motion.fast } }
@@ -126,7 +126,7 @@ Item {
                 // urgent pulse
                 Rectangle {
                     anchors.fill: parent
-                    radius: 14
+                    radius: Theme.rad(14)
                     color: "transparent"
                     border.width: 2
                     border.color: Theme.error
@@ -163,7 +163,7 @@ Item {
                     anchors.centerIn: parent
                     width: ws.active ? 0 : (ws.occupied ? 9 : 6)
                     height: width
-                    radius: width / 2
+                    radius: Theme.rad(width / 2)
                     color: ws.occupied ? ws.accent : Theme.alpha(Theme.fgDim, 0.5)
                     Behavior on width { NumAnim { easing.bezierCurve: Motion.spatialFast } }
                 }
@@ -217,7 +217,7 @@ Item {
                 width: spRow.implicitWidth + 16
                 height: 26
                 anchors.verticalCenter: parent?.verticalCenter
-                radius: open ? 9 : 13
+                radius: Theme.rad(open ? 9 : 13)
                 color: open ? accent : Theme.alpha(accent, spHover.hovered ? 0.28 : (windows.length > 0 ? 0.16 : 0.06))
                 border.width: 1
                 border.color: Theme.alpha(accent, open ? 1 : 0.45)

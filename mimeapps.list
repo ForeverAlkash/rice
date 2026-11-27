@@ -5,6 +5,9 @@ x-scheme-handler/vk54701760=anixapp.desktop
 x-scheme-handler/discord-1216669957799018608=discord-1216669957799018608.desktop
 x-scheme-handler/claude-cli=claude-code-url-handler.desktop
 x-scheme-handler/ror2mm=r2modman.desktop
+x-scheme-handler/tg=userapp-Kotatogram Desktop-WLXDZ3.desktop
+x-scheme-handler/betterdiscord=discord.desktop
 
 [Added Associations]
 image/jpeg=firefox.desktop;
+x-scheme-handler/tg=userapp-Kotatogram Desktop-WLXDZ3.desktop;

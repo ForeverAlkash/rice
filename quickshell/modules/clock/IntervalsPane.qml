@@ -67,7 +67,7 @@ Item {
                             Rectangle {
                                 implicitWidth: 10
                                 implicitHeight: 10
-                                radius: 5
+                                radius: Theme.rad(5)
                                 color: Theme.accent(stepRow.index * 3)
                             }
                             TextInput {
@@ -84,7 +84,7 @@ Item {
                             Rectangle {
                                 implicitWidth: 70
                                 implicitHeight: 32
-                                radius: 8
+                                radius: Theme.rad(8)
                                 color: Theme.alpha(Theme.fg, 0.06)
                                 TextInput {
                                     anchors.fill: parent
@@ -237,12 +237,12 @@ Item {
         Rectangle {
             Layout.fillWidth: true
             implicitHeight: 8
-            radius: 4
+            radius: Theme.rad(4)
             color: Theme.alpha(Theme.fg, 0.08)
             Rectangle {
                 width: parent.width * (root.st && root.st.total > 0 ? Math.min(1, root.st.done / root.st.total) : 0)
                 height: parent.height
-                radius: 4
+                radius: Theme.rad(4)
                 color: Theme.primary
             }
         }

@@ -90,8 +90,8 @@ Overlay {
             height: Math.min(760, win.height - reveal.y - 30)
             radius: Theme.r.xl
             gradient: TintGradient { alpha: 0.96; amount: 0.14 }
-            border.width: 1
-            border.color: Theme.alpha(Theme.outlineVariant, 0.7)
+            border.width: Theme.borderWidth
+            border.color: Theme.borderColor(Theme.alpha(Theme.outlineVariant, 0.7))
             opacity: Math.min(1, win.progress * 1.6)
             transform: Translate { y: (1 - win.progress) * -40 }
 
@@ -118,7 +118,7 @@ Overlay {
                         width: parent.width - 16
                         height: 64
                         y: rail.y + win.tab * (64 + rail.spacing)
-                        radius: 18
+                        radius: Theme.rad(18)
                         gradient: Gradient {
                             GradientStop { position: 0; color: Theme.primary }
                             GradientStop { position: 1; color: Theme.primary }
@@ -159,7 +159,7 @@ Overlay {
                                     }
                                 }
                                 Interactive {
-                                    radius: 18
+                                    radius: Theme.rad(18)
                                     onClicked: win.go(tabBtn.index)
                                 }
                             }
@@ -234,7 +234,7 @@ Overlay {
                         // band's far boundary back (c = 28, k = 21.2)
                         PathMove { x: 120; y: 70.8 }
                         PathLine { x: 120; y: 92 }
-                        PathArc { x: 92; y: 120; radiusX: 28; radiusY: 28; direction: PathArc.Clockwise }
+                        PathArc { x: 92; y: 120; radiusX: Theme.rad(28); radiusY: Theme.rad(28); direction: PathArc.Clockwise }
                         PathLine { x: 70.8; y: 120 }
                         PathLine { x: 120; y: 70.8 }
                     }

@@ -7,6 +7,10 @@ import Quickshell.Io
 
 // Material You palette read live from the Lua module matugen already writes for
 // Hyprland. Every colour cross-fades when the wallpaper (and so the palette) changes.
+//
+// A theme file (Themes.qml, `user.theme` in config.json) replaces that palette
+// wholesale: every token asks `Themes` first and only falls back to the matugen
+// value below, so with no theme selected ("prism") nothing here has changed.
 Singleton {
     id: root
 
@@ -63,7 +67,9 @@ Singleton {
     // nudge a text colour lighter or darker until it clears minRatio vs bg;
     // direction depends on which side of the bg the text already is
     function contrastFix(text, bg, minRatio) {
-        if (contrast(text, bg) >= minRatio)
+        // a theme file is used verbatim: its surfaces are opaque and its palette
+        // was designed as a whole, so nothing is nudged
+        if (Themes.active || contrast(text, bg) >= minRatio)
             return text;
         const h = text.hslHue < 0 ? 0 : text.hslHue;
         const s = text.hslSaturation;
@@ -94,6 +100,9 @@ Singleton {
 
     // rough average of the wallpaper — surfaces let a bit of it bleed through
     readonly property color wallAvg: {
+        // a theme's surfaces are its own; the wallpaper doesn't bleed through
+        if (Themes.active)
+            return surfaceContainer;
         const cs = quant.colors ?? [];
         if (cs.length === 0)
             return surface;
@@ -119,44 +128,44 @@ Singleton {
     // text over the aurora (hero card): the aurora is essentially
     // wallpaper-coloured, so contrast is checked against the wallpaper itself
     readonly property color auroraBg: wallAvg
-    readonly property color fgAurora: contrastFix(col("on_surface", "#dde4e1"), auroraBg, 4.5)
+    readonly property color fgAurora: Themes.c("fgAurora", contrastFix(col("on_surface", "#dde4e1"), auroraBg, 4.5))
 
-    property color background: col("background", "#0e1513")
-    property color surface: col("surface", "#0e1513")
-    property color surfaceDim: col("surface_dim", "#0e1513")
-    property color surfaceBright: col("surface_bright", "#343a39")
-    property color surfaceLowest: col("surface_container_lowest", "#090f0e")
-    property color surfaceLow: col("surface_container_low", "#161d1c")
-    property color surfaceContainer: col("surface_container", "#1a2120")
-    property color surfaceHigh: col("surface_container_high", "#252b2a")
-    property color surfaceHighest: col("surface_container_highest", "#303635")
-    property color surfaceVariant: col("surface_variant", "#3f4947")
-    property color fg: contrastFix(col("on_surface", "#dde4e1"), textBg, 4.5)
-    property color fgDim: contrastFix(col("on_surface_variant", "#bec9c6"), textBg, 3.2)
-    property color outline: col("outline", "#899390")
-    property color outlineVariant: col("outline_variant", "#3f4947")
-    property color primary: col("primary", "#82d5ca")
-    property color fgPrimary: contrastFix(col("on_primary", "#003732"), primary, 4.5)
-    property color primaryContainer: col("primary_container", "#005049")
-    property color fgPrimaryContainer: contrastFix(col("on_primary_container", "#9ef2e6"), primaryContainer, 4.5)
-    property color primaryFixed: col("primary_fixed", "#9ef2e6")
-    property color primaryFixedDim: col("primary_fixed_dim", "#82d5ca")
-    property color secondary: col("secondary", "#b1ccc7")
-    property color fgSecondary: contrastFix(col("on_secondary", "#1c3531"), secondary, 4.5)
-    property color secondaryContainer: col("secondary_container", "#324b48")
-    property color fgSecondaryContainer: contrastFix(col("on_secondary_container", "#cce8e3"), secondaryContainer, 4.5)
-    property color tertiary: col("tertiary", "#aecae6")
-    property color fgTertiary: contrastFix(col("on_tertiary", "#163349"), tertiary, 4.5)
-    property color tertiaryContainer: col("tertiary_container", "#2e4961")
-    property color fgTertiaryContainer: contrastFix(col("on_tertiary_container", "#cde5ff"), tertiaryContainer, 4.5)
-    property color error: col("error", "#ffb4ab")
-    property color fgError: contrastFix(col("on_error", "#690005"), error, 4.5)
-    property color errorContainer: col("error_container", "#93000a")
-    property color fgErrorContainer: contrastFix(col("on_error_container", "#ffdad6"), errorContainer, 4.5)
-    property color inversePrimary: col("inverse_primary", "#006a61")
-    property color inverseSurface: col("inverse_surface", "#dde4e1")
-    property color shadow: col("shadow", "#000000")
-    property color sourceColor: col("source_color", "#47706a")
+    property color background: Themes.c("background", col("background", "#0e1513"))
+    property color surface: Themes.c("surface", col("surface", "#0e1513"))
+    property color surfaceDim: Themes.c("surfaceDim", col("surface_dim", "#0e1513"))
+    property color surfaceBright: Themes.c("surfaceBright", col("surface_bright", "#343a39"))
+    property color surfaceLowest: Themes.c("surfaceLowest", col("surface_container_lowest", "#090f0e"))
+    property color surfaceLow: Themes.c("surfaceLow", col("surface_container_low", "#161d1c"))
+    property color surfaceContainer: Themes.c("surfaceContainer", col("surface_container", "#1a2120"))
+    property color surfaceHigh: Themes.c("surfaceHigh", col("surface_container_high", "#252b2a"))
+    property color surfaceHighest: Themes.c("surfaceHighest", col("surface_container_highest", "#303635"))
+    property color surfaceVariant: Themes.c("surfaceVariant", col("surface_variant", "#3f4947"))
+    property color fg: Themes.c("fg", contrastFix(col("on_surface", "#dde4e1"), textBg, 4.5))
+    property color fgDim: Themes.c("fgDim", contrastFix(col("on_surface_variant", "#bec9c6"), textBg, 3.2))
+    property color outline: Themes.c("outline", col("outline", "#899390"))
+    property color outlineVariant: Themes.c("outlineVariant", col("outline_variant", "#3f4947"))
+    property color primary: Themes.c("primary", col("primary", "#82d5ca"))
+    property color fgPrimary: Themes.c("fgPrimary", contrastFix(col("on_primary", "#003732"), primary, 4.5))
+    property color primaryContainer: Themes.c("primaryContainer", col("primary_container", "#005049"))
+    property color fgPrimaryContainer: Themes.c("fgPrimaryContainer", contrastFix(col("on_primary_container", "#9ef2e6"), primaryContainer, 4.5))
+    property color primaryFixed: Themes.c("primaryFixed", col("primary_fixed", "#9ef2e6"))
+    property color primaryFixedDim: Themes.c("primaryFixedDim", col("primary_fixed_dim", "#82d5ca"))
+    property color secondary: Themes.c("secondary", col("secondary", "#b1ccc7"))
+    property color fgSecondary: Themes.c("fgSecondary", contrastFix(col("on_secondary", "#1c3531"), secondary, 4.5))
+    property color secondaryContainer: Themes.c("secondaryContainer", col("secondary_container", "#324b48"))
+    property color fgSecondaryContainer: Themes.c("fgSecondaryContainer", contrastFix(col("on_secondary_container", "#cce8e3"), secondaryContainer, 4.5))
+    property color tertiary: Themes.c("tertiary", col("tertiary", "#aecae6"))
+    property color fgTertiary: Themes.c("fgTertiary", contrastFix(col("on_tertiary", "#163349"), tertiary, 4.5))
+    property color tertiaryContainer: Themes.c("tertiaryContainer", col("tertiary_container", "#2e4961"))
+    property color fgTertiaryContainer: Themes.c("fgTertiaryContainer", contrastFix(col("on_tertiary_container", "#cde5ff"), tertiaryContainer, 4.5))
+    property color error: Themes.c("error", col("error", "#ffb4ab"))
+    property color fgError: Themes.c("fgError", contrastFix(col("on_error", "#690005"), error, 4.5))
+    property color errorContainer: Themes.c("errorContainer", col("error_container", "#93000a"))
+    property color fgErrorContainer: Themes.c("fgErrorContainer", contrastFix(col("on_error_container", "#ffdad6"), errorContainer, 4.5))
+    property color inversePrimary: Themes.c("inversePrimary", col("inverse_primary", "#006a61"))
+    property color inverseSurface: Themes.c("inverseSurface", col("inverse_surface", "#dde4e1"))
+    property color shadow: Themes.c("shadow", col("shadow", "#000000"))
+    property color sourceColor: Themes.c("sourceColor", col("source_color", "#47706a"))
 
 
     // ---- accents ------------------------------------------------------------
@@ -168,7 +177,7 @@ Singleton {
     // built from these plus matugen's primary/secondary/tertiary — no rainbow.
     ColorQuantizer {
         id: quant
-        source: root.wallpaperUrl
+        source: Themes.active ? "" : root.wallpaperUrl
         depth: 3
         rescaleSize: 96
     }
@@ -186,9 +195,9 @@ Singleton {
     }
 
     // gradient stops used across the shell
-    readonly property color grad1: wallColors[0] ?? primary
-    readonly property color grad2: wallColors[1] ?? tertiary
-    readonly property color grad3: wallColors[2] ?? secondary
+    readonly property color grad1: Themes.c("grad1", wallColors[0] ?? primary)
+    readonly property color grad2: Themes.c("grad2", wallColors[1] ?? tertiary)
+    readonly property color grad3: Themes.c("grad3", wallColors[2] ?? secondary)
 
     readonly property int spectrumSize: 10
     readonly property var spectrum: {
@@ -216,8 +225,10 @@ Singleton {
     }
 
     function accent(i) {
-        const n = spectrum.length;
-        return spectrum[((i % n) + n) % n];
+        // a theme brings a fixed order of its own
+        const s = Themes.active ? Themes.spectrum : spectrum;
+        const n = s.length;
+        return s[((i % n) + n) % n];
     }
     function accentDeep(i) {
         const n = spectrumDeep.length;
@@ -239,6 +250,10 @@ Singleton {
     }
     // readable text colour for a background
     function on(c) {
+        // a theme knows what sits on its accents (system24: its darkest grey)
+        const themed = Themes.tokens["onAccent"];
+        if (themed !== undefined && contrast(themed, c) >= 3)
+            return themed;
         // pick whichever of the two text options contrasts harder with c
         const dark = Qt.rgba(0.063, 0.086, 0.094, 1); // #101418
         const light = Qt.rgba(0.957, 0.969, 0.965, 1); // #f4f7f6
@@ -246,22 +261,47 @@ Singleton {
     }
 
     // ---- type & shape --------------------------------------------------------
-    readonly property string font: "Adwaita Sans"
-    readonly property string mono: "Adwaita Mono"
-    readonly property string display: "Roboto"
+    readonly property string font: Themes.s("text", "Adwaita Sans")
+    readonly property string mono: Themes.s("mono", "Adwaita Mono")
+    readonly property string display: Themes.s("display", "Roboto")
     readonly property string iconFont: "Symbols Nerd Font"
     readonly property string pixel: "Monocraft"
 
+    // themes scale every corner by `shape.rounding` (0 = square)
     readonly property QtObject r: QtObject {
-        readonly property int xs: 6
-        readonly property int sm: 10
-        readonly property int md: 14
-        readonly property int lg: 20
-        readonly property int xl: 28
-        readonly property int full: 9999
+        readonly property int xs: Math.round(6 * Themes.rounding)
+        readonly property int sm: Math.round(10 * Themes.rounding)
+        readonly property int md: Math.round(14 * Themes.rounding)
+        readonly property int lg: Math.round(20 * Themes.rounding)
+        readonly property int xl: Math.round(28 * Themes.rounding)
+        readonly property int full: Math.round(9999 * Themes.rounding)
+    }
+    // the same scale for radii a widget works out itself (pills, circles)
+    function rad(x) {
+        return x * Themes.rounding;
     }
 
-    readonly property color glass: alpha(surface, Config.bar.opacity)
+    // ---- borders: a theme file sets these; prism keeps its 1px hairlines ----
+    readonly property int borderWidth: Themes.borderWidth
+    // panels whose only edge is the glow border get a real one when a flat theme
+    // switches that glow off
+    readonly property int edgeWidth: Themes.flat ? Themes.borderWidth : 0
+    // a panel's border colour: the theme's where it has one
+    function borderColor(fallback) {
+        return Themes.c("border", fallback);
+    }
+    readonly property color border: borderColor(alpha(outlineVariant, 0.6))
+    // hovered panels: the accent where the theme says so
+    readonly property color borderHover: Themes.c("borderHover", border)
+
+    // ---- status colours: recording and other reds, charging / ok, low battery ----
+    readonly property color danger: Themes.c("danger", "#ff5a6a")
+    readonly property color dangerDeep: Themes.c("dangerDeep", "#ff4d5e")
+    readonly property color dangerSoft: Themes.c("dangerSoft", "#ff8a95")
+    readonly property color ok: Themes.c("ok", "#7dee9b")
+    readonly property color warn: Themes.c("warn", "#ffb35c")
+
+    readonly property color glass: Themes.flat ? surface : alpha(surface, Config.bar.opacity)
     readonly property color glassHigh: alpha(surfaceContainer, 0.92)
     readonly property color scrim: Qt.rgba(0, 0, 0, 0.5)
 

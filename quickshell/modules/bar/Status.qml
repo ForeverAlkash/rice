@@ -30,7 +30,7 @@ RowLayout {
             opacity: isOn ? 1 : 0
             icon: modelData.icon
             iconSize: 15
-            iconColor: modelData.icon === "record_rec" ? "#ff5a6a" : Theme.accent(modelData.accent)
+            iconColor: modelData.icon === "record_rec" ? Theme.danger : Theme.accent(modelData.accent)
             idleColor: Theme.alpha(Theme.accent(modelData.accent), 0.14)
             tooltip: modelData.tip
             onClicked: modelData.act()
@@ -44,7 +44,7 @@ RowLayout {
         visible: Focus.active
         implicitHeight: 26
         implicitWidth: focusRow.implicitWidth + 14
-        radius: 13
+        radius: Theme.rad(13)
         color: Theme.alpha(Focus.tint, focusHover.hovered ? 0.3 : 0.16)
         border.width: 1
         border.color: Theme.alpha(Focus.tint, 0.6)
@@ -87,10 +87,10 @@ RowLayout {
         visible: Toggles.recording
         implicitHeight: 26
         implicitWidth: recRow.implicitWidth + 16
-        radius: 13
-        color: Theme.alpha("#ff4d5e", recHover.hovered ? 0.3 : 0.16)
+        radius: Theme.rad(13)
+        color: Theme.alpha(Theme.dangerDeep, recHover.hovered ? 0.3 : 0.16)
         border.width: 1
-        border.color: Theme.alpha("#ff4d5e", 0.6)
+        border.color: Theme.alpha(Theme.dangerDeep, 0.6)
         RowLayout {
             id: recRow
             anchors.centerIn: parent
@@ -98,8 +98,8 @@ RowLayout {
             Rectangle {
                 implicitWidth: 9
                 implicitHeight: 9
-                radius: 5
-                color: "#ff4d5e"
+                radius: Theme.rad(5)
+                color: Theme.dangerDeep
                 SequentialAnimation on opacity {
                     running: Toggles.recording
                     loops: Animation.Infinite
@@ -112,7 +112,7 @@ RowLayout {
                 font.family: Theme.mono
                 font.pixelSize: 11
                 font.weight: Font.Bold
-                color: "#ff8a95"
+                color: Theme.dangerSoft
             }
         }
         SystemClock {
@@ -169,14 +169,14 @@ RowLayout {
         implicitWidth: capsule.width + 8
         implicitHeight: 28
 
-        readonly property color fillColor: Power.critical ? Theme.error : Power.low ? "#ffb35c" : Power.charging ? "#7dee9b" : Theme.accent(3)
+        readonly property color fillColor: Power.critical ? Theme.error : Power.low ? Theme.warn : Power.charging ? Theme.ok : Theme.accent(3)
 
         Rectangle {
             id: capsule
             anchors.centerIn: parent
             width: 46
             height: 20
-            radius: 7
+            radius: Theme.rad(7)
             color: Theme.alpha(Theme.fg, 0.08)
             border.width: 1.5
             border.color: Theme.alpha(bat.fillColor, 0.7)
@@ -187,7 +187,7 @@ RowLayout {
                 anchors.bottom: parent.bottom
                 anchors.margins: 3
                 width: (parent.width - 6) * Power.level
-                radius: 4
+                radius: Theme.rad(4)
                 color: bat.fillColor
                 opacity: 0.85
                 clip: true
@@ -198,7 +198,7 @@ RowLayout {
                     visible: Power.charging
                     width: 10
                     height: parent.height
-                    radius: 4
+                    radius: Theme.rad(4)
                     color: Qt.rgba(1, 1, 1, 0.55)
                     NumberAnimation on x {
                         running: Power.charging
@@ -243,7 +243,7 @@ RowLayout {
             anchors.verticalCenter: capsule.verticalCenter
             width: 3
             height: 8
-            radius: 1.5
+            radius: Theme.rad(1.5)
             color: Theme.alpha(bat.fillColor, 0.7)
         }
 
@@ -288,7 +288,7 @@ RowLayout {
             anchors.rightMargin: -2
             width: Math.max(16, badge.implicitWidth + 8)
             height: 16
-            radius: 8
+            radius: Theme.rad(8)
             color: Theme.error
             scale: visible ? 1 : 0
             Behavior on scale { NumAnim { easing.bezierCurve: Motion.bouncy } }
@@ -326,7 +326,7 @@ RowLayout {
         implicitHeight: 34
         Rectangle {
             anchors.fill: parent
-            radius: 12
+            radius: Theme.rad(12)
             color: Theme.alpha(Theme.primary, clockHover.hovered ? 0.16 : 0)
             Behavior on color { ColAnim {} }
         }

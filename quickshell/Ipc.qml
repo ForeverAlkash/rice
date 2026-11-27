@@ -4,7 +4,7 @@ import Quickshell.Io
 import qs.common
 import qs.services
 
-// `qs ipc call <target> <function> [args]` — see README.md for the full list.
+// `qs ipc call <target> <function> [args]` — the full list is on the repo wiki (IPC).
 Scope {
     IpcHandler {
         target: "launcher"
@@ -47,11 +47,29 @@ Scope {
         function toggle(): void {
             Panels.toggle("dashboard");
         }
-        // home media system screentime network audio settings
+        // home system screen network audio settings
         function tab(name: string): void {
-            const tabs = ["home", "media", "system", "screentime", "network", "audio", "settings"];
-            const i = tabs.indexOf(name);
-            Panels.openDashboard(i < 0 ? 0 : i);
+            // resolve against the live tab list, so removing a tab can't shift these
+            const wanted = String(name).toLowerCase();
+            const names = Panels.dashboardTabNames.map(n => n.toLowerCase());
+            let i = names.indexOf(wanted);
+            if (i < 0 && wanted === "screentime")
+                i = names.indexOf("screen");
+            Panels.openDashboard(i < 0 ? "Home" : Panels.dashboardTabNames[i]);
+        }
+    }
+
+    IpcHandler {
+        target: "clock"
+        function toggle(): void {
+            Panels.toggle("clock");
+        }
+        // not `show`/`hide`: `qs ipc call` won't invoke a function named show
+        function open(): void {
+            Panels.show("clock");
+        }
+        function close(): void {
+            Panels.clock = false;
         }
     }
 
@@ -106,6 +124,13 @@ Scope {
         }
         function dark(): void {
             Wallpapers.setMode("dark");
+        }
+        // a theme file by name; "prism" (or the old "Dynamic") is the wallpaper palette again
+        function use(name: string): void {
+            Config.user.theme = name;
+        }
+        function cycle(): void {
+            Themes.cycle();
         }
     }
 

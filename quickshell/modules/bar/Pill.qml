@@ -10,9 +10,10 @@ Rectangle {
     property real phase: 0
     property int speed: 1
 
-    radius: height / 2
+    radius: Theme.rad(height / 2)
     gradient: TintGradient { base: Theme.surface; alpha: Config.bar.opacity; amount: 0.22 }
-    border.width: 0
+border.width: Theme.edgeWidth
+    border.color: Theme.border
 
     GlowBorder {
         z: -1

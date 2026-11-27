@@ -274,7 +274,7 @@ PanelWindow {
             y: belowY + height + 8 > win.h ? win.by + win.bh - height - 10 : belowY
             width: sizeTxt.implicitWidth + 20
             height: 26
-            radius: height / 2
+            radius: Theme.rad(height / 2)
             color: Theme.alpha(Theme.surface, 0.9)
             border.width: 1
             border.color: Theme.alpha(Theme.grad1, 0.5)
@@ -295,7 +295,7 @@ PanelWindow {
             visible: win.phase === "aim" && Shot.mode !== "full"
             width: hint.implicitWidth + 32
             height: 34
-            radius: height / 2
+            radius: Theme.rad(height / 2)
             color: Theme.alpha(Theme.surface, 0.88)
             border.width: 1
             border.color: Theme.alpha(Theme.grad1, 0.35)

@@ -96,7 +96,7 @@ PanelWindow {
             height: stripArea.containsMouse || win.dragging ? parent.height * 0.6 : 0
             anchors.verticalCenter: parent.verticalCenter
             x: win.leftSide ? 1 : 1
-            radius: 2
+            radius: Theme.rad(2)
             opacity: 0.8
             gradient: Gradient {
                 GradientStop { position: 0; color: Theme.primary }
@@ -149,8 +149,8 @@ PanelWindow {
         visible: win.shown
         radius: Theme.r.xl
         gradient: TintGradient { alpha: 0.95; amount: 0.16; orientation: Gradient.Vertical }
-        border.width: 1
-        border.color: Theme.alpha(win.accent, 0.35)
+        border.width: Theme.borderWidth
+        border.color: Theme.borderColor(Theme.alpha(win.accent, 0.35))
         opacity: Math.min(1, win.progress * 2)
 
         GlowBorder {
@@ -171,7 +171,7 @@ PanelWindow {
         Rectangle {
             width: 5
             height: 56
-            radius: 3
+            radius: Theme.rad(3)
             anchors.verticalCenter: parent.verticalCenter
             x: win.leftSide ? parent.width - 10 : 5
             color: Theme.alpha(win.accent, gripArea.containsMouse || win.dragging ? 0.9 : 0.4)

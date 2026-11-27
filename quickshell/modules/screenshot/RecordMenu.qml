@@ -48,6 +48,8 @@ Overlay {
         height: col.implicitHeight + 40
         radius: Theme.r.xl
         gradient: TintGradient { alpha: 0.96; amount: 0.14 }
+        border.width: Theme.edgeWidth
+        border.color: Theme.border
         opacity: win.progress
         scale: 0.9 + 0.1 * win.progress
         transformOrigin: Item.Top
@@ -58,7 +60,7 @@ Overlay {
             pad: 16
             glow: 0.5
             speed: 4
-            c1: "#ff5a6a"
+            c1: Theme.danger
             c2: Theme.accent(8)
         }
         MouseArea {
@@ -76,7 +78,7 @@ Overlay {
                     Layout.fillWidth: true
                     icon: "record_rec"
                     text: "Screen recording"
-                    accent: "#ff5a6a"
+                    accent: Theme.danger
                 }
                 Txt {
                     text: "saves to " + Config.paths.recordings.replace(Config.home, "~")
@@ -93,8 +95,8 @@ Overlay {
                 Rectangle {
                     implicitWidth: 14
                     implicitHeight: 14
-                    radius: 7
-                    color: "#ff4d5e"
+                    radius: Theme.rad(7)
+                    color: Theme.dangerDeep
                     SequentialAnimation on opacity {
                         running: Toggles.recording && win.open
                         loops: Animation.Infinite
@@ -108,12 +110,12 @@ Overlay {
                     font.family: Theme.mono
                     font.pixelSize: 18
                     font.weight: Font.Bold
-                    color: "#ff8a95"
+                    color: Theme.dangerSoft
                 }
                 Btn {
                     icon: "stop"
                     text: "Stop"
-                    accent: "#ff5a6a"
+                    accent: Theme.danger
                     onClicked: {
                         Panels.record = false;
                         Toggles.stopRecording();
@@ -133,7 +135,7 @@ Overlay {
                         readonly property color accent: Theme.accent(modelData.c)
                         Layout.fillWidth: true
                         implicitHeight: 112
-                        radius: mHover.hovered ? 30 : 22
+                        radius: Theme.rad(mHover.hovered ? 30 : 22)
                         color: mHover.hovered ? accent : Theme.alpha(accent, 0.14)
                         border.width: 1
                         border.color: Theme.alpha(accent, 0.5)

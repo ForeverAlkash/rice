@@ -11,7 +11,7 @@ Rectangle {
     signal picked(string id)
 
     implicitHeight: 40
-    radius: height / 2
+    radius: Theme.rad(height / 2)
     color: Theme.alpha(Theme.surfaceHighest, 0.6)
 
     readonly property int index: Math.max(0, options.findIndex(o => o.id === current))
@@ -23,7 +23,7 @@ Rectangle {
         y: 4
         width: root.cell
         height: root.height - 8
-        radius: height / 2
+        radius: Theme.rad(height / 2)
         color: Theme.primary
         Behavior on x { NumAnim { duration: Motion.normal; easing.bezierCurve: Motion.spatial } }
     }
@@ -46,7 +46,7 @@ Rectangle {
                     Behavior on color { ColAnim {} }
                 }
                 Interactive {
-                    radius: height / 2
+                    radius: Theme.rad(height / 2)
                     onClicked: root.picked(parent.modelData.id)
                 }
             }

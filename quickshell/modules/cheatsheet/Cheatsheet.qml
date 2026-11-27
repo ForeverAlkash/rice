@@ -86,8 +86,8 @@ Overlay {
                         height: secCol.implicitHeight + 28
                         radius: Theme.r.lg
                         gradient: TintGradient { base: Theme.surfaceContainer; alpha: 0.92; amount: 0.12; orientation: Gradient.Vertical }
-                        border.width: 1
-                        border.color: Theme.alpha(accent, 0.35)
+                        border.width: Theme.borderWidth
+                        border.color: Theme.borderColor(Theme.alpha(accent, 0.35))
 
                         opacity: 0
                         Component.onCompleted: secIn.start()

@@ -189,7 +189,7 @@ Item {
                             readonly property real v: SysStats.cores[index] ?? 0
                             Layout.fillWidth: true
                             Layout.fillHeight: true
-                            radius: 8
+                            radius: Theme.rad(8)
                             color: Theme.mix(Theme.alpha(Theme.primary, 0.12), Theme.primary, Math.min(1, v * 1.2))
                             Behavior on color { ColAnim { duration: 700 } }
                             Txt {
@@ -407,11 +407,11 @@ Item {
                         Rectangle {
                             Layout.fillWidth: true
                             Layout.preferredHeight: 6
-                            radius: 3
+                            radius: Theme.rad(3)
                             color: Theme.alpha(Theme.fg, 0.07)
                             Rectangle {
                                 height: parent.height
-                                radius: 3
+                                radius: Theme.rad(3)
                                 width: parent.width * Math.min(1, proc.modelData.cpu / (100 * Math.max(1, SysStats.cores.length) / 4))
                                 color: Theme.accent(proc.index + 2)
                                 Behavior on width { NumAnim {} }

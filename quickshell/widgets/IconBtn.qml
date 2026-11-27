@@ -22,7 +22,7 @@ Rectangle {
 
     implicitWidth: size
     implicitHeight: size
-    radius: active ? size * 0.32 : size / 2
+    radius: Theme.rad(active ? size * 0.32 : size / 2)
     color: active ? accent : idleColor
     scale: ia.pressed ? 0.86 : 1
 

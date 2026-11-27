@@ -125,20 +125,72 @@ Singleton {
         onLoaded: root.parse(text())
     }
 
+    // wttr.in takes a free-form place after the slash — "Tokyo", "New York",
+    // "Paris,FR" or coordinates — URL-encoded; nothing there = located by IP
+    readonly property string url: "https://wttr.in/" + encodeURIComponent(Config.weather.location) + "?format=j1"
+
+    // the place the live fetch was launched for. Its result only counts while
+    // it is still the configured one: a fetch superseded mid-flight belongs to
+    // the previous place
+    property string fetchLoc: ""
+    // the place was just changed on purpose (Settings / config.json): say so
+    // if wttr.in rejects it
+    property bool reportFailure: false
+
+    function launch() {
+        fetchLoc = Config.weather.location;
+        fetch.command = ["curl", "-sf", "--max-time", "15", root.url];
+        // a fetch in flight carries the old place's URL — replace it (the new
+        // one starts as soon as the old process is gone)
+        if (fetch.running)
+            fetch.running = false;
+        fetch.running = true;
+    }
+
+    // startup / periodic / plain refresh
+    function refresh() {
+        if (!fetch.running)
+            launch();
+    }
+
+    function refetch() {
+        reportFailure = true;
+        launch();
+    }
+
     Process {
         id: fetch
-        command: ["curl", "-sf", "--max-time", "15", "https://wttr.in/russia/ekaterinburg?format=j1"]
         stdout: StdioCollector {
             onStreamFinished: {
+                if (fetchLoc !== Config.weather.location)
+                    return;
                 if (text.length > 100 && root.parse(text))
                     cache.setText(text);
             }
         }
+        onExited: (code, status) => {
+            // superseded by another place, or killed on purpose: not an answer
+            if (fetchLoc !== Config.weather.location || status !== 0 || code === 15)
+                return;
+            if (!reportFailure)
+                return;
+            reportFailure = false;
+            if (code === 0)
+                return;
+            const place = Config.weather.location === "" ? "the automatic location" : "\"" + Config.weather.location + "\"";
+            if (code === 22)
+                Notifs.local("Weather", "Couldn't find " + place + " — set another one in Settings", "weather-cloud");
+            else
+                Notifs.local("Weather", "Couldn't reach wttr.in — showing the last forecast", "weather-cloud");
+        }
     }
 
-    function refresh() {
-        if (!fetch.running)
-            fetch.running = true;
+    // the place changed in Settings or by hand in config.json: fetch it now
+    Connections {
+        target: Config.weather
+        function onLocationChanged() {
+            root.refetch();
+        }
     }
 
     Timer {

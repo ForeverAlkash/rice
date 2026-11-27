@@ -37,6 +37,7 @@ A preview of what I tuned recently (screenshots above):
 - **The left drawer is customizable the same way** — the same diagonal corner button: drag to reorder, ✕, tray.
 - **The clock is a panel, not a window** — clicking the Timers card slides a panel out from under the bar: timer and stopwatch side by side, settings. Timer/alarm rings go through the island's notifications (Stop / +1 min right on the peek), the sound dies on its own after 15 s.
 - **The player stretches by height** — the card fills what's left of its column (the cover grows with it); the drawer does the same vertically.
+- **Themes are JSON files** — the shell has its own theme engine: the default `prism` paints itself from the wallpaper (matugen), and any file in `quickshell/themes/` brings fixed colours, shape (square corners, borders, flat panels, card labels) and fonts, picked from dashboard → Settings → Theme. The repo ships **system24** — a verbatim port of [refact0r's system24](https://github.com/refact0r/system24) — with a separate [theme repo](https://github.com/ForeverAlkash/system24). How to write your own: [`themes/README.md`](quickshell/themes/README.md) and the [wiki](https://github.com/ForeverAlkash/rice/wiki/Themes).
 
 I turned the theme monochrome — one primary colour instead of a rainbow of accents, the launcher and lock screen reworked. Small config bits: a fixed cliphist, Throne and Telegram on their own workspaces. My own configs on top — `hypr/hyprland.lua`, touchpad swipes as back/forward, qt6ct/GTK themes.
 
@@ -47,6 +48,7 @@ I don't keep a line-by-line diff from vanilla — just compare with [upstream](h
 ```
 hypr/        — hyprland.lua (Lua config) + scripts
 quickshell/  — the shell itself (a Prism fork) + my edits
+quickshell/themes/ — theme files (JSON) + fonts
 matugen/     — templates: wallpaper → kitty / GTK / QT / bar
 kitty/ gtk-3.0/ gtk-4.0/ qt6ct/  — app themes
 cava/ btop/ fastfetch/ easyeffects/ — small stuff
@@ -111,6 +113,7 @@ All the base is [Jack02134x](https://github.com/Jack02134x) and his [Prism](http
 - **Левая шторка настраивается так же** — та же диагональная кнопка в углу: порядок виджетов перетаскиванием, ✕, трей.
 - **Часы — панель вместо окна** — клик по карточке Timers выдвигает панель из-под бара: таймер и секундомер рядом, настройки. Звонок таймера/будильника идёт через уведомления острова (Stop / +1 min прямо на пике), звук сам глохнет через 15 с.
 - **Плеер тянется по высоте** — карточка заполняет остаток колонки (обложка растёт вместе с ней), в шторке — аналогично автозаполнение по вертикали.
+- **Темы — это JSON-файлы** — в шелле свой движок тем: дефолтный `prism` красится с обоев (matugen), а любой файл в `quickshell/themes/` приносит свои цвета, форму (прямые углы, рамки, плоские панели, подписи-легенды) и шрифты — выбор в дашборде → Settings → Theme. В репо лежит **system24** — дословный порт [system24 от refact0r](https://github.com/refact0r/system24), у темы отдельный [репо](https://github.com/ForeverAlkash/system24). Как писать свои — в [`themes/README.md`](quickshell/themes/README.md) и на [вики](https://github.com/ForeverAlkash/rice/wiki/Themes).
 
 Тему перевёл в монохром — вместо радуги акцентов один primary-цвет, лаунчер и локскрин переработаны. Мелочи в конфигах: пофикшенный cliphist, Throne и Telegram на своих воркспейсах. Свои конфиги поверх — `hypr/hyprland.lua`, свайпы тачпада как back/forward, qt6ct/GTK-темы.
 
@@ -121,6 +124,7 @@ All the base is [Jack02134x](https://github.com/Jack02134x) and his [Prism](http
 ```
 hypr/        — hyprland.lua (Lua-конфиг) + скрипты
 quickshell/  — сам шелл (форк Prism) + мои правки
+quickshell/themes/ — файлы тем (JSON) + шрифты
 matugen/     — шаблоны: обои → kitty / GTK / QT / бар
 kitty/ gtk-3.0/ gtk-4.0/ qt6ct/  — темы приложений
 cava/ btop/ fastfetch/ easyeffects/ — мелочи

@@ -30,7 +30,7 @@ Card {
 
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                radius: 12
+                radius: Theme.rad(12)
                 color: cur ? Theme.primary : Theme.alpha(Theme.fg, 0.06)
                 border.width: cur ? 0 : 1
                 border.color: Theme.alpha(Theme.outline, 0.25)

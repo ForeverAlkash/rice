@@ -1,0 +1,45 @@
+# Theme files
+
+A theme is one JSON file in `themes/`: `themes/<name>.json`. Pick it with the
+Theme row in dashboard → Settings (writes `user.theme` in `config.json`, or
+`qs ipc call theme use <name>`).
+
+`"prism"` (the default) is no file at all — the wallpaper palette that matugen
+writes. A theme file instead brings fixed colours: nothing depends on the
+wallpaper, switching wallpapers does not recolour the shell. A broken or
+missing file falls back to the wallpaper palette with a warning in `qs log`.
+
+## Format
+
+```jsonc
+{
+    "colors": { ... },     // named colours, any format below
+    "map":     { ... },    // shell token -> a name from colors (or a colour)
+    "accents": [ ... ],    // spectrum behind Theme.accent(n), in order
+    "font":    { "text": "...", "display": "...", "mono": "..." },
+    "fonts":   [ "fonts/SomeFont-Regular.ttf", ... ],  // shipped files, relative to themes/
+    "shape":   { "rounding": 8, "border": 1, "flat": false, "labels": false }
+}
+```
+
+Colour values — `#rgb`/`#rrggbb[aa]`, `oklch(L% C H [/ A])`, `hsl(H S% L%[, A])`
+or `var(--other-name)` chains into `colors`. Everything is converted verbatim:
+no recomputation, no contrast fixes (those are a prism-only thing).
+
+`shape` keys:
+
+- `rounding` — multiplier on every radius (`0` = square everywhere, progress
+  rings stay round)
+- `border` — px weight of card/panel borders
+- `flat` — `true` makes surfaces opaque and hides glow borders/aurora
+- `labels` — `true` draws the fieldset-style labels on dashboard cards and
+  drawer sections
+
+`map` tokens are the roles Theme.qml consumes: surfaces (`surface`,
+`surfaceContainer`, …), text (`fg`, `fgDim`, …), accent (`primary`, `grad1/2/3`),
+status (`ok`, `warn`, `danger`) and borders (`border`, `borderHover`,
+`borderWidth` comes from `shape.border`). Look at `system24.json` for a complete
+example — it ports refact0r's system24 palette verbatim.
+
+Fonts live in `themes/fonts/` and are listed in `fonts` so Quickshell loads
+them before any text renders.

@@ -21,7 +21,7 @@ Rectangle {
 
     implicitHeight: 36
     implicitWidth: row.implicitWidth + pad * 2
-    radius: height / 2
+    radius: Theme.rad(height / 2)
     color: active ? accent : Theme.alpha(Theme.fg, 0.06)
     border.width: active ? 0 : 1
     border.color: Theme.alpha(Theme.outline, 0.35)

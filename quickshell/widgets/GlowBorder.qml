@@ -20,6 +20,8 @@ ShaderEffect {
 
     anchors.fill: parent
     anchors.margins: -pad
+    // flat themes draw plain borders (Theme.edgeWidth) instead
+    visible: !Themes.flat
 
     readonly property real time: (Motion.t * speed + phase) % 1
     readonly property real w: width

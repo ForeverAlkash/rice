@@ -225,7 +225,7 @@ Item {
                     anchors.topMargin: -3
                     width: Math.max(16, updCount.implicitWidth + 8)
                     height: 16
-                    radius: 8
+                    radius: Theme.rad(8)
                     color: Updates.hasUpdates ? Theme.accent(2) : Theme.alpha(Theme.fg, 0.18)
                     Txt {
                         id: updCount
@@ -264,7 +264,7 @@ Item {
         Rectangle {
             id: dropHint
             visible: false
-            radius: 2
+            radius: Theme.rad(2)
             color: Theme.alpha(Theme.primary, 0.35)
             border.width: 1
             border.color: Theme.primary
@@ -273,6 +273,7 @@ Item {
 
         HomeWidget {
             key: "sliders"
+            legend: root.widgets.sliders.label
             source: root.widgets.sliders.file
             delay: root.widgets.sliders.delay
             editing: root.editing
@@ -285,6 +286,7 @@ Item {
         }
         HomeWidget {
             key: "toggles"
+            legend: ""
             source: root.widgets.toggles.file
             delay: root.widgets.toggles.delay
             editing: root.editing
@@ -297,6 +299,7 @@ Item {
         }
         HomeWidget {
             key: "media"
+            legend: root.widgets.media.label
             source: root.widgets.media.file
             delay: root.widgets.media.delay
             editing: root.editing
@@ -309,6 +312,7 @@ Item {
         }
         HomeWidget {
             key: "sysrings"
+            legend: root.widgets.sysrings.label
             source: root.widgets.sysrings.file
             delay: root.widgets.sysrings.delay
             editing: root.editing
@@ -321,6 +325,7 @@ Item {
         }
         HomeWidget {
             key: "weather"
+            legend: root.widgets.weather.label
             source: root.widgets.weather.file
             delay: root.widgets.weather.delay
             editing: root.editing
@@ -410,7 +415,7 @@ Item {
                     readonly property var reg: root.widgets[modelData]
                     width: chipRow.implicitWidth + 20
                     height: 28
-                    radius: 14
+                    radius: Theme.rad(14)
                     color: chipTap.containsMouse ? Theme.alpha(Theme.primary, 0.25) : Theme.alpha(Theme.fg, 0.07)
                     border.width: 1
                     border.color: Theme.alpha(Theme.primary, chipTap.containsMouse ? 0.6 : 0.3)
@@ -450,7 +455,7 @@ Item {
                 id: resetChip
                 width: 28
                 height: 28
-                radius: 14
+                radius: Theme.rad(14)
                 color: resetTap.containsMouse ? Theme.alpha(Theme.error, 0.3) : Theme.alpha(Theme.fg, 0.07)
                 border.width: 1
                 border.color: Theme.alpha(Theme.primary, resetTap.containsMouse ? 0.6 : 0.3)

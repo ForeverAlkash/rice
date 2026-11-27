@@ -21,12 +21,12 @@ Item {
         anchors.centerIn: parent
         width: root.size * 2.2
         height: width
-        radius: width / 2
+        radius: Theme.rad(width / 2)
         color: Theme.alpha(root.color, 0.18)
     }
     Rectangle {
         anchors.fill: parent
-        radius: width / 2
+        radius: Theme.rad(width / 2)
         color: root.color
         border.width: 2
         border.color: Theme.alpha("#ffffff", 0.75)

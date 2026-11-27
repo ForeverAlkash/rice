@@ -113,7 +113,7 @@ ColumnLayout {
             label: "Record"
             sub: Toggles.recording ? "Recording…" : "Region"
             checked: Toggles.recording
-            accent: "#ff5a6a"
+            accent: Theme.danger
             onClicked: {
                 Panels.closeAll();
                 Toggles.toggleRecording();

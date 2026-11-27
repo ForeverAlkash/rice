@@ -56,7 +56,7 @@ Singleton {
             property JsonObject user: JsonObject {
                 property string name: Quickshell.env("USER") ?? "friend"
                 property string avatar: root.home + "/.face"
-                property string theme: "Dynamic"
+                property string theme: "prism"
             }
 
             property JsonObject apps: JsonObject {

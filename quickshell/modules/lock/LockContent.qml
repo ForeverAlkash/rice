@@ -233,7 +233,7 @@ Item {
                 icon: root.busy ? "loading" : "lock"
                 placeholder: root.preview ? "Preview — Esc to close" : "Password"
                 accent: root.error !== "" ? Theme.error : Theme.accent(0)
-                radius: 26
+                radius: Theme.rad(26)
                 color: Qt.rgba(0, 0, 0, 0.45)
                 fontSize: 16
                 onAccepted: root.submit()

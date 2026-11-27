@@ -11,7 +11,7 @@ Rectangle {
 
     implicitWidth: 52
     implicitHeight: 30
-    radius: height / 2
+    radius: Theme.rad(height / 2)
     color: checked ? accent : Theme.surfaceHighest
     border.width: checked ? 0 : 2
     border.color: Theme.outline
@@ -23,7 +23,7 @@ Rectangle {
         property real d: root.checked ? 22 : (ia.pressed ? 26 : 16)
         width: d
         height: d
-        radius: d / 2
+        radius: Theme.rad(d / 2)
         anchors.verticalCenter: parent.verticalCenter
         x: root.checked ? root.width - d - 4 : (ia.pressed ? 2 : 7)
         color: root.checked ? Theme.on(root.accent) : Theme.outline

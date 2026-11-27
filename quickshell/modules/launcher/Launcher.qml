@@ -163,8 +163,8 @@ Overlay {
         y: parent.height * 0.13 + (1 - win.progress) * -30
         radius: Theme.r.xl
         gradient: TintGradient { alpha: 0.95; amount: 0.16 }
-        border.width: 1
-        border.color: Theme.alpha(win.accent, 0.35)
+        border.width: Theme.borderWidth
+        border.color: Theme.borderColor(Theme.alpha(win.accent, 0.35))
         opacity: win.progress
         scale: 0.94 + 0.06 * win.progress
         clip: false
@@ -219,7 +219,7 @@ Overlay {
                 Rectangle {
                     Layout.preferredHeight: 46
                     Layout.preferredWidth: chipRow.implicitWidth + 26
-                    radius: 15
+                    radius: Theme.rad(15)
                     color: win.accent
                     Behavior on Layout.preferredWidth { NumAnim { duration: Motion.normal; easing.bezierCurve: Motion.spatial } }
                     Behavior on color { ColAnim {} }
@@ -444,7 +444,7 @@ Overlay {
                 model: win.emojis
                 highlightMoveDuration: 120
                 highlight: Rectangle {
-                    radius: 14
+                    radius: Theme.rad(14)
                     color: Theme.alpha(win.accent, 0.3)
                     border.width: 2
                     border.color: win.accent
@@ -489,7 +489,7 @@ Overlay {
                 onCurrentIndexChanged: positionViewAtIndex(currentIndex, ListView.Contain)
 
                 highlight: Rectangle {
-                    radius: 16
+                    radius: Theme.rad(16)
                     color: Theme.alpha(win.accent, 0.16)
                     border.width: 1
                     border.color: Theme.alpha(win.accent, 0.6)
@@ -499,7 +499,7 @@ Overlay {
                         anchors.leftMargin: 4
                         width: 4
                         height: parent.height * 0.5
-                        radius: 2
+                        radius: Theme.rad(2)
                         color: win.accent
                     }
                 }
@@ -537,7 +537,7 @@ Overlay {
                             Layout.preferredHeight: row.modelData.image ? 66 : 36
                             Rectangle {
                                 anchors.fill: parent
-                                radius: 11
+                                radius: Theme.rad(11)
                                 visible: !row.modelData.iconUrl && !row.modelData.image
                                 color: Theme.alpha(row.rowAccent, row.selected ? 0.3 : 0.16)
                                 Icon {
@@ -558,7 +558,7 @@ Overlay {
                             ClippingRectangle {
                                 anchors.fill: parent
                                 visible: !!row.modelData.image
-                                radius: 10
+                                radius: Theme.rad(10)
                                 color: Theme.surfaceHigh
                                 Image {
                                     anchors.fill: parent
@@ -614,7 +614,7 @@ Overlay {
                             visible: !!row.modelData.badge
                             Layout.preferredHeight: 22
                             Layout.preferredWidth: badgeTxt.implicitWidth + 14
-                            radius: 11
+                            radius: Theme.rad(11)
                             color: Theme.alpha(row.rowAccent, 0.18)
                             Txt {
                                 id: badgeTxt

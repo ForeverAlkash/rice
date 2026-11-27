@@ -300,7 +300,7 @@ Item {
                                 required property var modelData
                                 implicitHeight: 26
                                 implicitWidth: chip.implicitWidth + 18
-                                radius: 13
+                                radius: Theme.rad(13)
                                 color: Theme.alpha(Theme.surface, 0.55)
                                 border.width: 1
                                 border.color: Theme.alpha(Theme.primary, 0.5)
@@ -383,7 +383,7 @@ Item {
             Rectangle {
                 id: dropHint
                 visible: false
-                radius: 2
+                radius: Theme.rad(2)
                 color: Theme.alpha(Theme.primary, 0.35)
                 border.width: 1
                 border.color: Theme.primary
@@ -392,6 +392,7 @@ Item {
 
             HomeWidget {
                 key: "toggles"
+                legend: root.widgets.toggles.label
                 source: root.widgets.toggles.file
                 delay: root.widgets.toggles.delay
                 editing: root.editing
@@ -404,6 +405,7 @@ Item {
             }
             HomeWidget {
                 key: "sliders"
+                legend: root.widgets.sliders.label
                 source: root.widgets.sliders.file
                 delay: root.widgets.sliders.delay
                 editing: root.editing
@@ -416,6 +418,7 @@ Item {
             }
             HomeWidget {
                 key: "media"
+                legend: root.widgets.media.label
                 source: root.widgets.media.file
                 delay: root.widgets.media.delay
                 editing: root.editing
@@ -428,6 +431,7 @@ Item {
             }
             HomeWidget {
                 key: "screentime"
+                legend: root.widgets.screentime.label
                 source: root.widgets.screentime.file
                 delay: root.widgets.screentime.delay
                 editing: root.editing
@@ -440,6 +444,7 @@ Item {
             }
             HomeWidget {
                 key: "weather"
+                legend: root.widgets.weather.label
                 source: root.widgets.weather.file
                 delay: root.widgets.weather.delay
                 editing: root.editing
@@ -452,6 +457,7 @@ Item {
             }
             HomeWidget {
                 key: "ministats"
+                legend: root.widgets.ministats.label
                 source: root.widgets.ministats.file
                 delay: root.widgets.ministats.delay
                 editing: root.editing
@@ -464,6 +470,7 @@ Item {
             }
             HomeWidget {
                 key: "calendar"
+                legend: root.widgets.calendar.label
                 source: root.widgets.calendar.file
                 delay: root.widgets.calendar.delay
                 editing: root.editing
@@ -476,6 +483,7 @@ Item {
             }
             HomeWidget {
                 key: "battery"
+                legend: root.widgets.battery.label
                 source: root.widgets.battery.file
                 delay: root.widgets.battery.delay
                 editing: root.editing
@@ -488,6 +496,7 @@ Item {
             }
             HomeWidget {
                 key: "timers"
+                legend: root.widgets.timers.label
                 source: root.widgets.timers.file
                 delay: root.widgets.timers.delay
                 editing: root.editing
@@ -500,6 +509,7 @@ Item {
             }
             HomeWidget {
                 key: "notifs"
+                legend: root.widgets.notifs.label
                 source: root.widgets.notifs.file
                 delay: root.widgets.notifs.delay
                 editing: root.editing
@@ -512,6 +522,7 @@ Item {
             }
             HomeWidget {
                 key: "workspaces"
+                legend: root.widgets.workspaces.label
                 source: root.widgets.workspaces.file
                 delay: root.widgets.workspaces.delay
                 editing: root.editing
@@ -524,6 +535,7 @@ Item {
             }
             HomeWidget {
                 key: "notes"
+                legend: root.widgets.notes.label
                 source: root.widgets.notes.file
                 delay: root.widgets.notes.delay
                 editing: root.editing
@@ -579,7 +591,7 @@ Item {
                             readonly property var reg: root.widgets[modelData]
                             width: chipRow.implicitWidth + 20
                             height: 28
-                            radius: 14
+                            radius: Theme.rad(14)
                             color: chipTap.containsMouse ? Theme.alpha(Theme.primary, 0.25) : Theme.alpha(Theme.fg, 0.07)
                             border.width: 1
                             border.color: Theme.alpha(Theme.primary, chipTap.containsMouse ? 0.6 : 0.3)
@@ -619,7 +631,7 @@ Item {
                         id: resetChip
                         width: 28
                         height: 28
-                        radius: 14
+                        radius: Theme.rad(14)
                         color: resetTap.containsMouse ? Theme.alpha(Theme.error, 0.3) : Theme.alpha(Theme.fg, 0.07)
                         border.width: 1
                         border.color: Theme.alpha(Theme.primary, resetTap.containsMouse ? 0.6 : 0.3)

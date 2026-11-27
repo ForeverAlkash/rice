@@ -28,10 +28,10 @@ PanelWindow {
 
     Rectangle {
         anchors.fill: parent
-        radius: height / 2
+        radius: Theme.rad(height / 2)
         gradient: TintGradient { alpha: 1; amount: 0.12; orientation: Gradient.Vertical }
-        border.width: 1
-        border.color: Theme.alpha(Theme.grad1, Chrono.ringing ? 0.8 : 0.3)
+        border.width: Theme.borderWidth
+        border.color: Theme.borderColor(Theme.alpha(Theme.grad1, Chrono.ringing ? 0.8 : 0.3))
 
         ClockMini {
             anchors.fill: parent

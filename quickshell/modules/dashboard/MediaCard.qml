@@ -55,7 +55,7 @@ Card {
             spacing: 3
             opacity: Media.playing ? 0.45 : 0
             visible: opacity > 0
-            radius: 2
+            radius: Theme.rad(2)
             Behavior on opacity { NumAnim {} }
         }
     }

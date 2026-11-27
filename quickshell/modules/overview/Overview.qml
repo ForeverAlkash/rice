@@ -145,7 +145,7 @@ Overlay {
                 Layout.alignment: Qt.AlignTop
                 Layout.fillHeight: true
                 implicitWidth: 2
-                radius: 1
+                radius: Theme.rad(1)
                 color: Theme.alpha(Theme.tertiary, 0.35)
             }
 
@@ -194,7 +194,7 @@ Overlay {
         z: 100
         width: ghostRow.implicitWidth + 24
         height: 48
-        radius: 24
+        radius: Theme.rad(24)
         color: Theme.alpha(Theme.surface, 0.95)
         border.width: 2
         border.color: Theme.accent(0)

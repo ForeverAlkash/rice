@@ -63,11 +63,11 @@ Card {
                 Rectangle {
                     Layout.fillWidth: true
                     Layout.preferredHeight: 6
-                    radius: 3
+                    radius: Theme.rad(3)
                     color: Theme.alpha(Theme.fg, 0.07)
                     Rectangle {
                         height: parent.height
-                        radius: 3
+                        radius: Theme.rad(3)
                         width: root.active ? parent.width * stRow.modelData.total / Math.max(1, ScreenTime.apps[0]?.total ?? 1) : 0
                         color: Theme.accent(stRow.index * 2)
                         Behavior on width { NumAnim { duration: Motion.slower; easing.bezierCurve: Motion.spatial } }

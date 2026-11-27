@@ -41,7 +41,7 @@ MouseArea {
             y: cy - height / 2
             width: 0
             height: width
-            radius: width / 2
+            radius: Theme.rad(width / 2)
             color: root.tint
             opacity: 0
         }

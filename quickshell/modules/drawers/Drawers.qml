@@ -54,7 +54,7 @@ Scope {
                     // band's far boundary back (c = 28, k = 21.2)
                     PathMove { x: 120; y: 70.8 }
                     PathLine { x: 120; y: 92 }
-                    PathArc { x: 92; y: 120; radiusX: 28; radiusY: 28; direction: PathArc.Clockwise }
+                    PathArc { x: 92; y: 120; radiusX: Theme.rad(28); radiusY: Theme.rad(28); direction: PathArc.Clockwise }
                     PathLine { x: 70.8; y: 120 }
                     PathLine { x: 120; y: 70.8 }
                 }

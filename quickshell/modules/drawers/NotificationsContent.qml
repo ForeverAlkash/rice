@@ -149,7 +149,7 @@ ColumnLayout {
                 Rectangle {
                     implicitWidth: 8
                     implicitHeight: 8
-                    radius: 4
+                    radius: Theme.rad(4)
                     color: Theme.accentFor(group.modelData.app)
                 }
                 Txt {

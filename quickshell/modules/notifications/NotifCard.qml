@@ -64,8 +64,8 @@ Item {
         implicitHeight: col.implicitHeight + 24
         radius: Theme.r.lg
         color: Theme.alpha(Theme.surfaceContainer, root.popup ? 0.96 : 0.85)
-        border.width: 1
-        border.color: Theme.alpha(root.accent, root.entry?.critical ? 0.9 : 0.35)
+        border.width: Theme.borderWidth
+        border.color: Theme.borderColor(Theme.alpha(root.accent, root.entry?.critical ? 0.9 : 0.35))
         opacity: 1 - Math.min(1, Math.abs(x) / (root.width * 0.8))
 
         // entrance
@@ -88,7 +88,7 @@ Item {
             anchors.bottom: parent.bottom
             anchors.margins: 10
             width: 4
-            radius: 2
+            radius: Theme.rad(2)
             gradient: Gradient {
                 GradientStop { position: 0; color: root.accent }
                 GradientStop { position: 1; color: Theme.accent(Math.abs(root.entry?.appName?.length ?? 0) + 4) }
@@ -130,7 +130,7 @@ Item {
 
                     ClippingRectangle {
                         anchors.fill: parent
-                        radius: 14
+                        radius: Theme.rad(14)
                         color: Theme.alpha(root.accent, 0.18)
 
                         Image {
@@ -230,12 +230,12 @@ Item {
                 visible: root.popup && (root.entry?.timeout ?? 0) > 0
                 Layout.fillWidth: true
                 Layout.preferredHeight: 3
-                radius: 2
+                radius: Theme.rad(2)
                 color: Theme.alpha(Theme.fg, 0.08)
                 Rectangle {
                     width: parent.width * root.remaining
                     height: parent.height
-                    radius: 2
+                    radius: Theme.rad(2)
                     color: root.accent
                 }
             }

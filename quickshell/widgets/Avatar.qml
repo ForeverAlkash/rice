@@ -2,7 +2,8 @@ import QtQuick
 import Quickshell.Widgets
 import qs.common
 
-// Round avatar with a spinning spectrum ring around it.
+// Round avatar with a spinning spectrum ring around it (square and still in a
+// theme with square corners).
 Item {
     id: root
 
@@ -14,8 +15,8 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        radius: width / 2
-        rotation: Motion.t * 360 * 4
+        radius: Theme.rad(width / 2)
+        rotation: Themes.squared ? 0 : Motion.t * 360 * 4
         gradient: Gradient {
             orientation: Gradient.Horizontal
             GradientStop { position: 0; color: Theme.accent(0) }
@@ -27,14 +28,14 @@ Item {
     Rectangle {
         anchors.fill: parent
         anchors.margins: root.ring
-        radius: width / 2
+        radius: Theme.rad(width / 2)
         color: Theme.surface
     }
 
     ClippingRectangle {
         anchors.fill: parent
         anchors.margins: root.ring + 2
-        radius: width / 2
+        radius: Theme.rad(width / 2)
         color: Theme.surfaceHigh
 
         Image {

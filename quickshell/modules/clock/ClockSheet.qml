@@ -18,8 +18,8 @@ Rectangle {
     visible: y < parent.height
     radius: Theme.r.xl
     color: Theme.surfaceContainer
-    border.width: 1
-    border.color: Theme.alpha(Theme.grad1, 0.25)
+    border.width: Theme.borderWidth
+    border.color: Theme.borderColor(Theme.alpha(Theme.grad1, 0.25))
     Behavior on y { NumAnim { duration: Motion.normal; easing.bezierCurve: Motion.decel } }
 
     // the grab handle
@@ -28,7 +28,7 @@ Rectangle {
         y: 10
         width: 36
         height: 4
-        radius: 2
+        radius: Theme.rad(2)
         color: Theme.alpha(Theme.fg, 0.25)
     }
     MouseArea {

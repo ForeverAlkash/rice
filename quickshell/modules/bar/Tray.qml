@@ -28,7 +28,7 @@ RowLayout {
 
             Rectangle {
                 anchors.fill: parent
-                radius: 9
+                radius: Theme.rad(9)
                 color: Theme.alpha(Theme.accent(item.index * 2), hh.hovered ? 0.22 : 0)
                 Behavior on color { ColAnim {} }
             }
@@ -57,7 +57,7 @@ RowLayout {
                 anchors.top: parent.top
                 width: 7
                 height: 7
-                radius: 4
+                radius: Theme.rad(4)
                 color: Theme.error
             }
 

@@ -31,7 +31,7 @@ Item {
     Rectangle {
         id: track
         anchors.fill: parent
-        radius: 13
+        radius: Theme.rad(13)
         color: Theme.alpha(Theme.fg, 0.08)
         clip: true
 
@@ -39,7 +39,7 @@ Item {
             id: fill
             width: Math.max(height, (root.width - 10) * root.shown + 4)
             height: parent.height
-            radius: 13
+            radius: Theme.rad(13)
             gradient: Gradient {
                 orientation: Gradient.Horizontal
                 GradientStop { position: 0; color: root.accent }
@@ -72,7 +72,7 @@ Item {
         id: handle
         width: ma.pressed ? 6 : 4
         height: ma.pressed ? root.height + 8 : root.height - 10
-        radius: 3
+        radius: Theme.rad(3)
         anchors.verticalCenter: parent.verticalCenter
         x: Utils.clamp(fill.width + 3, 0, root.width - width)
         color: Theme.fg

@@ -14,7 +14,11 @@ Gradient {
 
     orientation: Gradient.Horizontal
 
-    GradientStop { position: 0; color: Theme.alpha(Theme.mix(g.base, g.from, g.amount), g.alpha) }
-    GradientStop { position: 0.5; color: Theme.alpha(Theme.mix(g.base, g.from, g.amount * 0.25), g.alpha) }
-    GradientStop { position: 1; color: Theme.alpha(Theme.mix(g.base, g.to, g.amount), g.alpha) }
+    // a flat theme paints the surface as it is: opaque, no tint
+    readonly property real mix: Themes.flat ? 0 : g.amount
+    readonly property real opacity: Themes.flat ? 1 : g.alpha
+
+    GradientStop { position: 0; color: Theme.alpha(Theme.mix(g.base, g.from, mix), opacity) }
+    GradientStop { position: 0.5; color: Theme.alpha(Theme.mix(g.base, g.from, mix * 0.25), opacity) }
+    GradientStop { position: 1; color: Theme.alpha(Theme.mix(g.base, g.to, mix), opacity) }
 }

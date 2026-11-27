@@ -15,7 +15,7 @@ RowLayout {
         visible: root.icon !== ""
         implicitWidth: 26
         implicitHeight: 26
-        radius: 8
+        radius: Theme.rad(8)
         color: Theme.alpha(root.accent, 0.18)
         Icon {
             anchors.centerIn: parent

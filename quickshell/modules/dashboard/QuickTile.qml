@@ -18,7 +18,7 @@ Rectangle {
     signal rightClicked
 
     implicitHeight: 74
-    radius: checked ? 26 : 16
+    radius: Theme.rad(checked ? 26 : 16)
     color: checked ? accent : Theme.alpha(Theme.fg, 0.06)
     border.width: checked ? 0 : 1
     border.color: Theme.alpha(Theme.outline, 0.25)

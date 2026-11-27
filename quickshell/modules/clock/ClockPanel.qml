@@ -81,8 +81,8 @@ Overlay {
             height: Math.min(648, win.height - reveal.y - 30)
             radius: Theme.r.xl
             gradient: TintGradient { alpha: 0.96; amount: 0.14 }
-            border.width: 1
-            border.color: Theme.alpha(Theme.outlineVariant, 0.7)
+            border.width: Theme.borderWidth
+            border.color: Theme.borderColor(Theme.alpha(Theme.outlineVariant, 0.7))
             opacity: Math.min(1, win.progress * 1.6)
             transform: Translate { y: (1 - win.progress) * -40 }
             clip: true
@@ -199,7 +199,7 @@ Overlay {
                 opacity: shown ? 1 : 0
                 width: Math.min(parent.width - 40, toastTxt.implicitWidth + 32)
                 height: 36
-                radius: 18
+                radius: Theme.rad(18)
                 color: Theme.inverseSurface
                 Behavior on opacity { NumAnim { duration: Motion.fast } }
                 Behavior on y { NumAnim { duration: Motion.normal } }

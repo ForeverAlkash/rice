@@ -92,7 +92,7 @@ ColumnLayout {
                     anchors.centerIn: parent
                     width: 30
                     height: 30
-                    radius: day.isToday ? 10 : 15
+                    radius: Theme.rad(day.isToday ? 10 : 15)
                     color: day.isToday ? Theme.accent(day.date.getDate()) : dayHover.hovered ? Theme.alpha(Theme.fg, 0.08) : "transparent"
                     rotation: day.isToday ? 45 * 0 : 0
                 }

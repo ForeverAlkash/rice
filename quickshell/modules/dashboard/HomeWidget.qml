@@ -18,6 +18,9 @@ Item {
     property bool active: false
     property int delay: 0
     property string source: ""
+    // panel label for themes that have them, drawn like a fieldset legend
+    property string legend: ""
+    readonly property bool cardHovered: loader.item?.hovered ?? false
 
     signal dragStarted(string key)
     signal dragMoved(string key, real bx, real by)
@@ -103,6 +106,29 @@ Item {
         }
     }
 
+    // the label sits ON the card's top border: a patch of the page behind it
+    // "cuts" the border, the way a fieldset legend does
+    Rectangle {
+        visible: Themes.labels && wrapper.legend !== ""
+        x: 10
+        y: -height / 2
+        width: legendTxt.implicitWidth + 8
+        height: legendTxt.implicitHeight + 2
+        z: 6
+        color: Theme.surface
+        Txt {
+            id: legendTxt
+            anchors.centerIn: parent
+            text: wrapper.legend.toLowerCase()
+            elide: Text.ElideNone
+            font.family: Theme.mono
+            font.pixelSize: 11
+            font.weight: Font.Medium
+            color: wrapper.cardHovered ? Theme.primary : Theme.fgDim
+            Behavior on color { ColAnim { duration: Motion.fast } }
+        }
+    }
+
     // delete button, edit mode only (sits on top of the drag grip)
     Rectangle {
         id: delBtn
@@ -111,7 +137,7 @@ Item {
         anchors.margins: 10
         width: 24
         height: 24
-        radius: 12
+        radius: Theme.rad(12)
         visible: wrapper.editing && wrapper.slot.w > 0
         color: delTap.containsMouse ? Theme.error : Theme.alpha(Theme.surfaceHighest, 0.92)
         border.width: 1

@@ -71,17 +71,17 @@ Item {
         property real level: 0
         property color accent: Theme.primary
         implicitHeight: 8
-        radius: 4
+        radius: Theme.rad(4)
         color: Theme.alpha(Theme.fg, 0.08)
         Rectangle {
             height: parent.height
-            radius: 4
+            radius: Theme.rad(4)
             width: parent.width * Math.min(1, parent.level)
             gradient: Gradient {
                 orientation: Gradient.Horizontal
-                GradientStop { position: 0; color: "#7dee9b" }
+                GradientStop { position: 0; color: Theme.ok }
                 GradientStop { position: 0.7; color: "#ffd166" }
-                GradientStop { position: 1; color: "#ff5a6a" }
+                GradientStop { position: 1; color: Theme.danger }
             }
             Behavior on width { NumberAnimation { duration: 60 } }
         }

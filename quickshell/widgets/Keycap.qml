@@ -11,7 +11,7 @@ Rectangle {
 
     implicitWidth: Math.max(26, (icon !== "" ? 14 : label.implicitWidth) + 14)
     implicitHeight: 26
-    radius: 7
+    radius: Theme.rad(7)
     color: Theme.surfaceHighest
     border.width: 1
     border.color: Theme.alpha(root.accent, 0.5)
@@ -21,7 +21,7 @@ Rectangle {
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         height: 3
-        radius: 7
+        radius: Theme.rad(7)
         color: Theme.alpha(root.accent, 0.45)
     }
 

@@ -68,7 +68,7 @@ Card {
                     required property var modelData
                     Layout.fillWidth: true
                     implicitHeight: 24
-                    radius: 12
+                    radius: Theme.rad(12)
                     color: Theme.alpha(Theme.fg, 0.07)
                     RowLayout {
                         anchors.centerIn: parent
@@ -154,11 +154,11 @@ Card {
                 Rectangle {
                     Layout.fillWidth: true
                     Layout.preferredHeight: 5
-                    radius: 3
+                    radius: Theme.rad(3)
                     gradient: Gradient {
                         orientation: Gradient.Horizontal
                         GradientStop { position: 0; color: "#6cb8ff" }
-                        GradientStop { position: 1; color: "#ffb35c" }
+                        GradientStop { position: 1; color: Theme.warn }
                     }
                 }
                 Txt {

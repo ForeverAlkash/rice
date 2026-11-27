@@ -104,14 +104,14 @@ Overlay {
             Rectangle {
                 implicitHeight: 46
                 implicitWidth: tabsRow.implicitWidth + 8
-                radius: 23
+                radius: Theme.rad(23)
                 color: Theme.alpha(Theme.surface, 0.85)
                 Rectangle {
                     x: win.live ? tabLive.x + 4 : tabStatic.x + 4
                     y: 4
                     width: win.live ? tabLive.width : tabStatic.width
                     height: 38
-                    radius: 19
+                    radius: Theme.rad(19)
                     color: Theme.accent(win.live ? 6 : 0)
                     Behavior on x { NumAnim { easing.bezierCurve: Motion.spatial } }
                     Behavior on width { NumAnim {} }
@@ -280,14 +280,14 @@ Overlay {
                 Rectangle {
                     anchors.fill: parent
                     anchors.margins: -10
-                    radius: 34
+                    radius: Theme.rad(34)
                     visible: wp.isCurrent
                     color: Theme.alpha(Theme.accent(win.live ? 6 : 0), 0.35)
                 }
 
                 ClippingRectangle {
                     anchors.fill: parent
-                    radius: 24
+                    radius: Theme.rad(24)
                     color: Theme.surfaceHigh
                     border.width: wp.isCurrent ? 3 : 1
                     border.color: wp.isCurrent ? Theme.accent(win.live ? 6 : 0) : Theme.alpha(Theme.outline, 0.4)
@@ -324,7 +324,7 @@ Overlay {
                         anchors.centerIn: parent
                         width: 64
                         height: 64
-                        radius: 32
+                        radius: Theme.rad(32)
                         color: Qt.rgba(0, 0, 0, 0.45)
                         Icon {
                             anchors.centerIn: parent
@@ -340,7 +340,7 @@ Overlay {
                         anchors.margins: 14
                         implicitWidth: cur.implicitWidth + 18
                         implicitHeight: 26
-                        radius: 13
+                        radius: Theme.rad(13)
                         color: Theme.accent(2)
                         Txt {
                             id: cur
@@ -397,7 +397,7 @@ Overlay {
                         required property int index
                         implicitWidth: 34
                         implicitHeight: 34
-                        radius: 10
+                        radius: Theme.rad(10)
                         color: modelData
                         border.width: 2
                         border.color: Qt.rgba(1, 1, 1, 0.25)

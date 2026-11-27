@@ -61,7 +61,7 @@ Item {
                     height: Math.max(root.minBar, slot.v * (root.mirror ? parent.height : parent.height))
                     anchors.bottom: root.mirror ? undefined : parent.bottom
                     anchors.verticalCenter: root.mirror ? parent.verticalCenter : undefined
-                    radius: root.radius >= 0 ? root.radius : width / 2
+                    radius: Theme.rad(root.radius >= 0 ? root.radius : width / 2)
                     color: slot.c
                     opacity: 0.55 + slot.v * 0.45
                 }

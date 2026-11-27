@@ -12,6 +12,13 @@ Item {
     id: root
 
     property bool active: false
+    // the slide-down theme picker under the Theme row
+    property bool themeOpen: false
+    // pick up theme files added since, and re-read the selected one
+    onActiveChanged: if (active) {
+        Themes.load();
+        Themes.refresh();
+    }
 
     component SettingRow: RowLayout {
         id: r
@@ -26,7 +33,7 @@ Item {
         Rectangle {
             implicitWidth: 34
             implicitHeight: 34
-            radius: 11
+            radius: Theme.rad(11)
             color: Theme.alpha(Theme.primary, 0.16)
             Icon {
                 anchors.centerIn: parent
@@ -133,7 +140,7 @@ Item {
                         Rectangle {
                             implicitWidth: 34
                             implicitHeight: 34
-                            radius: 11
+                            radius: Theme.rad(11)
                             gradient: Gradient {
                                 orientation: Gradient.Horizontal
                                 GradientStop { position: 0; color: Theme.grad1 }
@@ -176,6 +183,131 @@ Item {
                             implicitHeight: 30
                             fontSize: 11
                             onClicked: Wallpapers.setMode(Config.wallpaper.mode)
+                        }
+                    }
+                    // the look: prism takes its colours from the wallpaper, a
+                    // theme file brings its own
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 10
+                        Rectangle {
+                            implicitWidth: 34
+                            implicitHeight: 34
+                            radius: Theme.rad(11)
+                            color: Theme.alpha(Theme.primary, 0.16)
+                            Icon {
+                                anchors.centerIn: parent
+                                icon: "brush"
+                                size: 17
+                                color: Theme.primary
+                            }
+                        }
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 0
+                            Txt {
+                                text: "Theme"
+                                font.weight: Font.DemiBold
+                            }
+                            Txt {
+                                Layout.fillWidth: true
+                                text: "prism follows the wallpaper · other themes are .json files in themes/"
+                                font.pixelSize: 11
+                                color: Theme.fgDim
+                                wrapMode: Text.Wrap
+                                elide: Text.ElideNone
+                            }
+                        }
+                        Btn {
+                            text: Themes.active ? Themes.selected : "prism"
+                            icon: "chevron_down"
+                            filled: false
+                            implicitHeight: 30
+                            fontSize: 11
+                            onClicked: root.themeOpen = !root.themeOpen
+                        }
+                    }
+                    // the theme list, slid out under the row; lives in a
+                    // zero-height wrapper so the list rhythm survives closing
+                    Item {
+                        clip: true
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: h
+                        property real h: root.themeOpen ? themeList.implicitHeight + 4 : 0
+                        Behavior on h { NumAnim { duration: Motion.fast; easing.bezierCurve: Motion.spatialFast } }
+
+                        Column {
+                            id: themeList
+                            anchors.top: parent.top
+                            anchors.left: parent.left
+                            anchors.leftMargin: 44
+                            anchors.right: parent.right
+                            spacing: 6
+                            opacity: root.themeOpen ? 1 : 0
+                            Behavior on opacity { NumAnim { duration: Motion.fast } }
+
+                            Repeater {
+                                model: Themes.names
+                                delegate: Rectangle {
+                                    id: entry
+                                    required property string modelData
+                                    readonly property bool picked: Themes.active ? Themes.selected === modelData : modelData === "prism"
+
+                                    width: parent.width
+                                    height: 34
+                                    radius: Theme.rad(11)
+                                    color: picked ? Theme.alpha(Theme.primary, 0.16) : "transparent"
+
+                                    // prism gets the live wallpaper gradient, files a neutral chip
+                                    Rectangle {
+                                        width: 16
+                                        height: 16
+                                        radius: Theme.rad(8)
+                                        anchors.left: parent.left
+                                        anchors.leftMargin: 10
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        color: entry.modelData === "prism" ? "transparent" : Theme.alpha(Theme.fg, 0.14)
+                                        Rectangle {
+                                            visible: entry.modelData === "prism"
+                                            anchors.fill: parent
+                                            radius: parent.radius
+                                            gradient: Gradient {
+                                                orientation: Gradient.Horizontal
+                                                GradientStop { position: 0; color: Theme.grad1 }
+                                                GradientStop { position: 1; color: Theme.grad2 }
+                                            }
+                                        }
+                                    }
+                                    Txt {
+                                        anchors.left: parent.left
+                                        anchors.leftMargin: 34
+                                        anchors.right: parent.right
+                                        anchors.rightMargin: 34
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        text: entry.modelData
+                                        font.weight: entry.picked ? Font.DemiBold : Font.Medium
+                                        font.family: entry.modelData === "prism" ? Theme.font : Theme.mono
+                                        elide: Text.ElideRight
+                                        color: entry.picked ? Theme.primary : Theme.fg
+                                    }
+                                    Icon {
+                                        visible: entry.picked
+                                        anchors.right: parent.right
+                                        anchors.rightMargin: 10
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        icon: "check"
+                                        size: 15
+                                        color: Theme.primary
+                                    }
+                                    Interactive {
+                                        radius: Theme.rad(11)
+                                        onClicked: {
+                                            Config.user.theme = entry.modelData;
+                                            root.themeOpen = false;
+                                        }
+                                    }
+                                }
+                            }
                         }
                     }
                     SettingRow {
@@ -466,7 +598,7 @@ Item {
                         Rectangle {
                             implicitWidth: 34
                             implicitHeight: 34
-                            radius: 11
+                            radius: Theme.rad(11)
                             color: Theme.alpha(Theme.primary, 0.16)
                             Icon {
                                 anchors.centerIn: parent
@@ -539,6 +671,12 @@ Item {
                             onClicked: {
                                 Wallpapers.load();
                             }
+                        }
+                        Btn {
+                            icon: "folder_open"
+                            text: "Themes folder"
+                            filled: false
+                            onClicked: Quickshell.execDetached(["sh", "-c", "mkdir -p \"$1\"; exec \"$2\" \"$1\"", "t", Themes.dir, Config.apps.files])
                         }
                         Btn {
                             icon: "code_json"

@@ -43,7 +43,7 @@ Item {
                         visible: ScreenTime.liveApp !== ""
                         implicitHeight: 24
                         implicitWidth: live.implicitWidth + 20
-                        radius: 12
+                        radius: Theme.rad(12)
                         color: Theme.alpha(Theme.primary, 0.16)
                         RowLayout {
                             id: live
@@ -52,8 +52,8 @@ Item {
                             Rectangle {
                                 implicitWidth: 7
                                 implicitHeight: 7
-                                radius: 4
-                                color: ScreenTime.liveState === "active" ? "#7dee9b" : Theme.fgDim
+                                radius: Theme.rad(4)
+                                color: ScreenTime.liveState === "active" ? Theme.ok : Theme.fgDim
                                 SequentialAnimation on opacity {
                                     running: root.active && ScreenTime.liveState === "active"
                                     loops: Animation.Infinite
@@ -140,7 +140,7 @@ Item {
                             Rectangle {
                                 implicitWidth: 10
                                 implicitHeight: 10
-                                radius: 3
+                                radius: Theme.rad(3)
                                 color: Theme.primary
                             }
                             AppIcon {
@@ -214,7 +214,7 @@ Item {
                                         anchors.bottom: parent.bottom
                                         width: parent.width
                                         height: Math.max(3, parent.height * hr.v * root.grow)
-                                        radius: 4
+                                        radius: Theme.rad(4)
                                         gradient: Gradient {
                                             GradientStop { position: 0; color: Theme.primary }
                                             GradientStop { position: 1; color: Theme.alpha(Theme.primary, 0.35) }
@@ -293,7 +293,7 @@ Item {
                                         anchors.horizontalCenter: parent.horizontalCenter
                                         width: Math.min(parent.width, 46)
                                         height: Math.max(4, parent.height * wd.modelData.total / weekRow.peak * root.grow)
-                                        radius: 10
+                                        radius: Theme.rad(10)
                                         color: wd.index === 6 ? Theme.accent(8) : Theme.alpha(Theme.accent(wd.index + 1), 0.55)
                                     }
                                 }

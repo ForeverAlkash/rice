@@ -44,8 +44,8 @@ PopupWindow {
         anchors.fill: parent
         radius: Theme.r.lg
         gradient: TintGradient { base: Theme.surfaceContainer; alpha: 0.97; amount: 0.12; orientation: Gradient.Vertical }
-        border.width: 1
-        border.color: Theme.alpha(Theme.outlineVariant, 0.8)
+        border.width: Theme.borderWidth
+        border.color: Theme.borderColor(Theme.alpha(Theme.outlineVariant, 0.8))
         opacity: root.visible ? 1 : 0
         scale: root.visible ? 1 : 0.9
         transformOrigin: Item.Top
@@ -68,7 +68,7 @@ PopupWindow {
                     visible: root.stack.length > 0
                     Layout.fillWidth: true
                     Layout.preferredHeight: 34
-                    radius: 10
+                    radius: Theme.rad(10)
                     color: "transparent"
                     RowLayout {
                         anchors.fill: parent
@@ -86,7 +86,7 @@ PopupWindow {
                         }
                     }
                     Interactive {
-                        radius: 10
+                        radius: Theme.rad(10)
                         onClicked: root.stack = root.stack.slice(0, -1)
                     }
                 }
@@ -112,7 +112,7 @@ PopupWindow {
                         Rectangle {
                             visible: !entry.modelData.isSeparator
                             anchors.fill: parent
-                            radius: 10
+                            radius: Theme.rad(10)
                             color: "transparent"
                             opacity: entry.modelData.enabled ? 1 : 0.4
 
@@ -135,7 +135,7 @@ PopupWindow {
                                         anchors.centerIn: parent
                                         width: 16
                                         height: 16
-                                        radius: entry.modelData.buttonType === QsMenuButtonType.RadioButton ? 8 : 4
+                                        radius: Theme.rad(entry.modelData.buttonType === QsMenuButtonType.RadioButton ? 8 : 4)
                                         color: entry.modelData.checkState === Qt.Checked ? Theme.accent(entry.index) : "transparent"
                                         border.width: 2
                                         border.color: entry.modelData.checkState === Qt.Checked ? Theme.accent(entry.index) : Theme.outline
@@ -163,7 +163,7 @@ PopupWindow {
                             }
 
                             Interactive {
-                                radius: 10
+                                radius: Theme.rad(10)
                                 enabled: entry.modelData.enabled
                                 tint: Theme.accent(entry.index)
                                 onClicked: {

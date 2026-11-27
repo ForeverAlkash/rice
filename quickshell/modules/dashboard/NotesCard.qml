@@ -53,7 +53,7 @@ Card {
                 font.pixelSize: 12
                 cursorDelegate: Rectangle {
                     width: 2
-                    radius: 1
+                    radius: Theme.rad(1)
                     color: Theme.primary
                 }
 
