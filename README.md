@@ -63,10 +63,10 @@ One JSON per theme: palette, token map, shape knobs (radii, borders, opacity, gl
 
 | | |
 |---|---|
-| ![clock](screenshots/clock.png) | ![island](screenshots/spotify.png) |
+| ![clock](screenshots/clock.png) | ![power menu](screenshots/power.png) |
 | ![wallpapers](screenshots/wallpapers.png) | ![lock](screenshots/lock.png) |
 
-Clock · island · wallpaper picker · lock screen
+Clock · power menu · wallpaper picker · lock screen
 
 ## What changed from Prism
 
