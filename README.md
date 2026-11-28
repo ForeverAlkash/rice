@@ -32,7 +32,7 @@ Four looks ship; the picker lives in dashboard → Settings → Theme.
 | ![midnight](https://raw.githubusercontent.com/ForeverAlkash/midnight/main/screenshots/hometab.png) | ![mocha](https://raw.githubusercontent.com/ForeverAlkash/catppuccin-mocha/main/screenshots/hometab.png) |
 
 ```bash
-qs ipc call theme install https://raw.githubusercontent.com/ForeverAlkash/midnight/main/midnight.json
+prism theme install https://raw.githubusercontent.com/ForeverAlkash/midnight/main/midnight.json
 ```
 
 > [!TIP]
@@ -78,6 +78,7 @@ Clock · power menu · wallpaper picker · lock screen
 | Arch-only installer, author's paths | Multi-distro installer, backups, example config, no hardcoded homes |
 | — | AI launcher, update counter, output switcher, weather place, warm screen, notes |
 | — | WCAG contrast fixes, 20 fps ambient, 30 fps cava |
+| `qs ipc call <target> <fn>` | `prism <target> <fn>` — same power, shorter |
 | Ships menu toggles for study noise and GLava, KDE Connect, Media tab | Removed — the buttons, not GLava itself |
 
 ## Under the hood
@@ -105,7 +106,7 @@ git clone https://github.com/ForeverAlkash/rice.git ~/rice
 cd ~/rice && ./install.sh
 ```
 
-The script installs everything in one pacman transaction (skipping what's already there), copies the configs into `~/.config` with timestamped backups, rewrites the author's absolute paths, seeds `config.json` from `config.example.json`, adds the PAM file for the lock screen and the logind drop-in for the power button, pulls wallpapers from upstream Prism, and sets up ydotool gestures.
+The script installs everything in one pacman transaction (skipping what's already there), copies the configs into `~/.config` with timestamped backups, rewrites the author's absolute paths, seeds `config.json` from `config.example.json`, adds the PAM file for the lock screen and the logind drop-in for the power button, pulls wallpapers from upstream Prism, sets up ydotool gestures, and ships the **`prism` command** to `~/.local/bin` — a thin wrapper over the shell's IPC (`prism theme use midnight`, `prism dashboard tab home`…).
 
 > [!IMPORTANT]
 > It needs sudo for pacman and for the files it writes into `/etc` — it will ask for your password. The power-button drop-in takes effect after `systemctl kill -s HUP systemd-logind` (the script does it).

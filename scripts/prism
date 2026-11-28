@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# prism — a thin wrapper over `qs ipc call`, so shell commands read like
+# `prism theme use midnight` instead of `qs ipc call theme use midnight`.
+# Shipped by install.sh into ~/.local/bin.
+
+command -v qs >/dev/null 2>&1 || {
+    echo "prism: quickshell (qs) not found — is the shell installed and on PATH?" >&2
+    exit 1
+}
+
+if [ $# -eq 0 ]; then
+    echo "usage: prism <target> <function> [args...]"
+    echo
+    echo "  theme      use|cycle|install <url>|uninstall <name> · toggle|light|dark"
+    echo "  dashboard  tab <home|system|screen|network|audio|settings> · toggle"
+    echo "  clock      open|close|toggle        launcher    open|close|toggle|search"
+    echo "  wallpaper  toggle|random|set <path> screenshot  region|window|full|menu"
+    echo "  record     region|window|full|stop  media       playPause|next|previous"
+    echo "  toggle     caffeine|dnd|notes|gamemode|warm|easyeffects|sink|profile"
+    echo "  lock       lock|preview             power       toggle"
+    echo "  notify     test|critical|clear      osd         volumeUp|Down|mute|brightnessUp|Down"
+    echo
+    echo "  full list: https://github.com/ForeverAlkash/rice/wiki/IPC"
+    exit 0
+fi
+
+exec qs ipc call "$@"

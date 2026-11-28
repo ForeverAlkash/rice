@@ -175,6 +175,15 @@ fi
 
 xdg-user-dirs-update >/dev/null 2>&1 || true
 
+# the prism command: a thin wrapper over `qs ipc call` in ~/.local/bin
+install -Dm755 "$HERE/scripts/prism" "$HOME/.local/bin/prism"
+case ":$PATH:" in
+    *":$HOME/.local/bin:"*) ;;
+    *) echo 'export PATH="$HOME/.local/bin:$PATH"' >> "$HOME/.zprofile"
+       warn "~/.local/bin was not on PATH — appended to ~/.zprofile (re-login applies)" ;;
+esac
+ok "prism command -> ~/.local/bin (prism theme use midnight, prism dashboard tab home, ...)"
+
 echo
 ok "done. Log in to Hyprland: add 'exec Hyprland' to ~/.zprofile if it is not there yet."
 echo   "    keybind cheat sheet — SUPER + /  (also on the bar as the Cheatsheet module)"
