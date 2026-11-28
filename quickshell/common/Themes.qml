@@ -35,18 +35,180 @@ Singleton {
     // surface glassiness and glow intensity multipliers (shape.alpha / shape.glow)
     readonly property real surfAlpha: active ? t.alpha : 1
     readonly property real glowScale: active ? t.glow : 1
-    // frost the wallpaper behind overlay panels (shape.blur): Hyprland blurs
-    // the layer surface itself when the theme asks for it
+    // shape.blur: Hyprland blurs the shell's dashboard layer while the theme is on
     readonly property bool blur: active && t.blur === true
-    property var _blurApplied: null
-    function syncBlurRule() {
-        if (_blurApplied === blur)
+
+    // ---- Hyprland decorations: a theme file may carry a top-level "hyprland"
+    // object — values for a curated whitelist of decoration keys (Hyprland
+    // 0.55+ paths). Applied through `hyprctl eval "hl.config({...})"`
+    // (`hyprctl keyword` answers "unknown request" on these builds); the keys
+    // a theme doesn't set come from the config again via a preceding
+    // `hyprctl reload`, and switching back to prism is just that reload.
+    // Whitelist only — a downloaded theme must not reach exec/bind.
+    readonly property var hyprKeys: [
+        "decoration:rounding",
+        "general:col.active_border",
+        "general:col.inactive_border",
+        "general:border_size",
+        "decoration:shadow:enabled",
+        "decoration:shadow:color",
+        "decoration:shadow:range",
+        "decoration:shadow:render_power"
+    ]
+    // the last thing this process asked Hyprland for
+    property string _hyprLast: ""
+    property bool _hyprPending: false
+    property int _hyprTries: 0
+
+    function hyprSync() {
+        if (!root.t)
             return;
-        _blurApplied = blur;
-        Quickshell.execDetached(["hyprctl", "keyword", "layerrule",
-            blur ? "blur, prism-dashboard" : "noblur, prism-dashboard"]);
+        const want = {};
+        if (t.hyprland)
+            for (const k of hyprKeys)
+                if (t.hyprland[k] !== undefined)
+                    want[k] = String(t.hyprland[k]);
+        // a blur-only theme needs no snapshot: its rule is cheap to re-add
+        if (Object.keys(want).length === 0) {
+            if (blur) {
+                const last = "blur";
+                if (last !== _hyprLast) {
+                    _hyprLast = last;
+                    Quickshell.execDetached(["hyprctl", "eval", 'hl.config({ layerrule = { "blur, prism-dashboard" } })']);
+                }
+            }
+            return;
+        }
+        const last = JSON.stringify([want, blur]);
+        if (last === _hyprLast && !_hyprPending)
+            return;
+        _hyprLast = last;
+        hyprWant = { want: want, blur: blur };
+        // a snapshot is in flight: it will pick this request up when it lands
+        if (hyprSnap.running) {
+            _hyprPending = true;
+            return;
+        }
+        hyprSnap.command = ["sh", "-c", 'for k in "$@"; do printf "%s " "$k"; hyprctl getoption -j "$k" 2>/dev/null | tr -d "\\n"; echo; done', "sh"].concat(hyprKeys);
+        hyprSnap.running = true;
     }
-    onBlurChanged: syncBlurRule()
+
+    // one value as Hyprland reports/accepts gradients: colour list + angle
+    function hyprNorm(v) {
+        const toks = String(v).trim().split(/\s+/).filter(t => t !== "");
+        const hex = t => {
+            const m = t.match(/^(?:rgba\(|#)?([0-9a-fA-F]{6,8})\)?$/);
+            return m ? (m[1].length === 6 ? m[1] + "ff" : m[1]).toLowerCase() : null;
+        };
+        const colors = toks.map(hex);
+        if (colors.includes(null))
+            return JSON.stringify(toks.map(t => t.toLowerCase()));
+        const angle = toks.find(t => /^\d+deg$/.test(t));
+        return JSON.stringify([colors, angle ?? "0deg"]);
+    }
+
+    function hyprApplyNow(req) {
+        const want = req.want;
+        const steps = [];
+        // reload first: whatever the previous theme set and this one doesn't is the config's again
+        steps.push("hyprctl reload");
+        steps.push('hyprctl eval "$1"');
+        if (req.blur)
+            steps.push('hyprctl eval "$2"');
+        Quickshell.execDetached(["sh", "-c", steps.join("; "), "sh",
+            "hl.config(" + hyprLua(want) + ")",
+            'hl.config({ layerrule = { "blur, prism-dashboard" } })']);
+    }
+
+    // a flat "a:b:c" -> value map becomes nested Lua: { a = { ["b.c"] = value } }
+    function hyprLua(map) {
+        const tree = {};
+        for (const k in map) {
+            const parts = k.split(":");
+            let node = tree;
+            for (let i = 0; i < parts.length - 1; i++) {
+                if (typeof node[parts[i]] !== "object" || node[parts[i]] === null)
+                    node[parts[i]] = {};
+                node = node[parts[i]];
+            }
+            node[parts[parts.length - 1]] = map[k];
+        }
+        return luaTable(tree);
+    }
+
+    function luaTable(node) {
+        const out = [];
+        for (const k in node)
+            out.push('["' + k + '"] = ' + (typeof node[k] === "object" && node[k] !== null ? luaTable(node[k]) : luaValue(String(node[k]))));
+        return "{ " + out.join(", ") + " }";
+    }
+
+    function luaValue(v) {
+        if (v === "true" || v === "false")
+            return v;
+        if (/^-?\d+(\.\d+)?$/.test(v))
+            return v;
+        // colours: "#rrggbb[aa]", "rrggbbaa", "rgba(rrggbbaa)" — one is a plain
+        // string, several make a gradient table { colors = {...}, angle = N }
+        const toks = v.trim().split(/\s+/);
+        const isCol = t => /^(?:rgba\(|#)?(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6})\)?$/.test(t) || t.startsWith("rgba(");
+        if (toks.every(t => isCol(t) || /^\d+deg$/.test(t))) {
+            const cols = toks.filter(isCol).map(t => {
+                const m = t.match(/([0-9a-fA-F]{6,8})/);
+                return '"rgba(' + (m[1].length === 6 ? m[1] + "ff" : m[1]) + ')"';
+            });
+            const angle = toks.find(t => /^\d+deg$/.test(t));
+            if (cols.length === 1 && !angle)
+                return cols[0];
+            return "{ colors = { " + cols.join(", ") + " }" + (angle ? ", angle = " + angle.replace("deg", "") : "") + " }";
+        }
+        return '"' + v.replace(/\\/g, "\\\\").replace(/"/g, '\\"') + '"';
+    }
+
+    // live values of the whitelisted keys, to tell "already applied" from a
+    // real change (a scene reload must not reload Hyprland; a restarted
+    // Hyprland with the theme still on must)
+    Process {
+        id: hyprSnap
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const live = {};
+                for (const line of text.split("\n")) {
+                    const i = line.indexOf(" ");
+                    if (i <= 0)
+                        continue;
+                    try {
+                        const o = JSON.parse(line.slice(i + 1));
+                        // getoption packs the value under a type key
+                        const v = o.gradient ?? o.str ?? o.int ?? o.float ?? o.bool;
+                        if (v !== undefined && v !== null)
+                            live[line.slice(0, i)] = String(v);
+                    } catch (e) {}
+                }
+                // Hyprland's socket isn't up yet: try again shortly
+                if (Object.keys(live).length === 0) {
+                    if (_hyprTries++ < 10)
+                        hyprRetry.restart();
+                    return;
+                }
+                _hyprTries = 0;
+                let stale = false;
+                for (const k in hyprWant.want)
+                    if (hyprNorm(live[k] ?? "") !== hyprNorm(hyprWant.want[k]))
+                        stale = true;
+                if (stale || _hyprPending)
+                    hyprApplyNow(hyprWant);
+                _hyprPending = false;
+            }
+        }
+    }
+
+    property var hyprWant: ({})
+    Timer {
+        id: hyprRetry
+        interval: 1000
+        onTriggered: hyprSnap.running = true
+    }
 
     property var files: []
     readonly property var names: ["prism"].concat(files)
@@ -111,6 +273,11 @@ Singleton {
         if (spectrum.length === 0 && tokens.primary !== undefined)
             spectrum.push(tokens.primary);
         const shape = j.shape ?? {};
+        // Hyprland decorations: only whitelisted keys, stringified values
+        const hyprland = {};
+        for (const k in (j.hyprland ?? {}))
+            if (hyprKeys.includes(k))
+                hyprland[k] = String(j.hyprland[k]);
         root.t = {
             tokens: tokens,
             spectrum: spectrum,
@@ -121,11 +288,12 @@ Singleton {
             alpha: shape.alpha !== undefined ? Number(shape.alpha) : 1,
             glow: shape.glow !== undefined ? Number(shape.glow) : 1,
             blur: shape.blur === true,
+            hyprland: hyprland,
             font: j.font ?? {},
             fonts: j.fonts ?? [],
             metrics: j.metrics ?? {}
         };
-        syncBlurRule();
+        hyprSync();
     }
 
     FileView {
@@ -135,7 +303,12 @@ Singleton {
         printErrors: false
         // back to the wallpaper palette: drop the file's tokens at once — an
         // emptied path makes FileView neither reload nor fail, so t would stick
-        onPathChanged: if (path === "") root.t = null;
+        onPathChanged: if (path === "") {
+            root.t = null;
+            // Hyprland's own decorations again: a reload drops what the theme set
+            _hyprLast = "";
+            Quickshell.execDetached(["hyprctl", "reload"]);
+        }
         onLoaded: root.apply(text())
         onLoadFailed: {
             if (path !== "")
@@ -167,11 +340,22 @@ Singleton {
     function bootSync() {
         if (root.t)
             return;
-        try {
-            const cfg = JSON.parse(bootConfig.text() || "{}");
-            const sel = String(cfg.user?.theme ?? "prism");
-            if (sel === "prism" || sel === "Dynamic" || !/^[\w.-]+$/.test(sel))
+        // at boot Config isn't loaded yet — read config.json synchronously;
+        // on a scene reload use the live value instead (the disk write may lag)
+        let sel;
+        if (Config.loaded)
+            sel = String(Config.user.theme);
+        else {
+            try {
+                const cfg = JSON.parse(bootConfig.text() || "{}");
+                sel = String(cfg.user?.theme ?? "prism");
+            } catch (e) {
                 return;
+            }
+        }
+        if (sel === "prism" || sel === "Dynamic" || !/^[\w.-]+$/.test(sel))
+            return;
+        try {
             bootTheme.path = dir + "/" + sel + ".json";
             const txt = bootTheme.text();
             if (txt)

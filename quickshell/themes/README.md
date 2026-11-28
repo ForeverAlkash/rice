@@ -19,7 +19,8 @@ missing file falls back to the wallpaper palette with a warning in `qs log`.
     "font":    { "text": "...", "display": "...", "mono": "..." },
     "fonts":   [ "fonts/SomeFont-Regular.ttf", ... ],  // shipped files, relative to themes/
     "shape":   { "rounding": 8, "border": 1, "flat": false, "labels": false },
-    "metrics": { ... }     // optional layout overrides, px numbers
+    "metrics": { ... },    // optional layout overrides, px numbers
+    "hyprland": { ... }    // optional window decorations, see below
 }
 ```
 
@@ -49,6 +50,30 @@ opaque pastel, system24 = square flat TUI.
 status (`ok`, `warn`, `danger`) and borders (`border`, `borderHover`,
 `borderWidth` comes from `shape.border`). Look at `system24.json` for a complete
 example — it ports refact0r's system24 palette verbatim.
+
+### hyprland — window decorations
+
+A theme may restyle Hyprland's windows too: rounding, borders, the shadow.
+Keys are Hyprland 0.55+ option paths from a fixed whitelist (nothing else gets
+through — a downloaded theme can't reach `exec` or binds):
+
+```json
+"hyprland": {
+    "decoration:rounding": 14,
+    "general:border_size": 1,
+    "general:col.active_border": "rgba(46aec5ff) rgba(58bed5ff) 45deg",
+    "general:col.inactive_border": "rgba(16181dff)",
+    "decoration:shadow:enabled": false
+}
+```
+
+Also allowed: `decoration:shadow:color`, `decoration:shadow:range`,
+`decoration:shadow:render_power`. Colours are `#rrggbbaa`, `rrggbbaa` or
+`rgba(rrggbbaa)`; several plus an angle make a gradient. Keys a theme leaves
+out stay as the user's own Hyprland config has them, and switching back to
+`prism` reloads that config — the user's decorations come back untouched.
+
+`shape.blur: true` additionally lets Hyprland blur the shell's dashboard layer.
 
 ### metrics — optional layout overrides
 
