@@ -15,6 +15,7 @@
 #   4. downloads wallpapers from upstream prism-shell if they are missing
 #   5. ydotool daemon + input group for touchpad swipe gestures
 #   6. checks the optional launcher AI (ollama) and prints how to enable it
+#   7. builds the hyprbars plugin (window title bars for system24) on Arch
 #
 # Run it without sudo; it asks for your password when it needs it.
 # NixOS and other distros: see README ("NixOS" / "Other distros") for the manual route.
@@ -183,6 +184,37 @@ case ":$PATH:" in
        warn "~/.local/bin was not on PATH — appended to ~/.zprofile (re-login applies)" ;;
 esac
 ok "prism command -> ~/.local/bin (prism theme use midnight, prism dashboard tab home, ...)"
+
+# ---------------------------------------------------------------- hyprbars ----
+# window title bars for the themes that use them (system24): the hyprbars
+# plugin, built against the installed Hyprland. A theme without it still
+# works, just without the bars — so a failure here only warns.
+HLVER="$(pacman -Q hyprland 2>/dev/null | cut -d' ' -f2 | cut -d. -f1,2)"
+if (( ARCH )) && [[ -n $HLVER ]]; then
+    command -v cmake >/dev/null || sudo pacman -S --needed --noconfirm cmake >/dev/null 2>&1
+    if command -v cmake >/dev/null; then
+        # built aside and swapped in only when it succeeded, so a working
+        # plugin from an earlier install survives a failed rebuild
+        PLUGDIR="$HOME/.local/src/hyprland-plugins"
+        NEW="$(mktemp -d)"
+        if git clone --quiet --depth 1 --branch "v$HLVER.0" https://github.com/hyprwm/hyprland-plugins "$NEW/src" 2>/dev/null \
+            && cmake -S "$NEW/src" -B "$NEW/src/build" -DCMAKE_BUILD_TYPE=Release >/dev/null 2>&1 \
+            && cmake --build "$NEW/src/build" --target hyprbars -j"$(nproc)" >/dev/null 2>&1 \
+            && [[ -f $NEW/src/build/hyprbars/libhyprbars.so ]]; then
+            rm -rf "$PLUGDIR"
+            mkdir -p "$(dirname "$PLUGDIR")"
+            mv "$NEW/src" "$PLUGDIR"
+            ok "hyprbars built for Hyprland $HLVER -> $PLUGDIR/build (loaded at login)"
+        else
+            warn "hyprbars didn't build (no v$HLVER.0 plugin tag or missing headers) — system24 will run without title bars"
+        fi
+        rm -rf "$NEW"
+    else
+        warn "no cmake — skipping hyprbars (system24 will run without title bars)"
+    fi
+else
+    warn "hyprbars: build it yourself from github.com/hyprwm/hyprland-plugins against your Hyprland — system24 will run without title bars"
+fi
 
 echo
 ok "done. Log in to Hyprland: add 'exec Hyprland' to ~/.zprofile if it is not there yet."

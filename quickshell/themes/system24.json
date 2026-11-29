@@ -22,7 +22,16 @@
         "general:border_size": 2,
         "general:col.active_border": "rgba(b589d6ff)",
         "general:col.inactive_border": "rgba(2e2e2eff)",
-        "decoration:shadow:enabled": false
+        "decoration:shadow:enabled": false,
+        "plugin:hyprbars:enabled": true,
+        "plugin:hyprbars:bar_height": 22,
+        "plugin:hyprbars:bar_color": "rgba(1e1e1eff)",
+        "plugin:hyprbars:bar_text_font": "DM Mono",
+        "plugin:hyprbars:bar_text_size": 11,
+        "plugin:hyprbars:bar_text_align": "left",
+        "plugin:hyprbars:bar_padding": 10,
+        "plugin:hyprbars:bar_precedence_over_border": true,
+        "plugin:hyprbars:col.text": "rgba(b589d6ff)"
     },
     "colors": {
         "text-0": "var(--bg-4)",

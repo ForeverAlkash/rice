@@ -68,7 +68,13 @@ through — a downloaded theme can't reach `exec` or binds):
 ```
 
 Also allowed: `decoration:shadow:color`, `decoration:shadow:range`,
-`decoration:shadow:render_power`. Colours are `#rrggbbaa`, `rrggbbaa` or
+`decoration:shadow:render_power`, and the window title bars of the
+[hyprbars](https://github.com/hyprwm/hyprland-plugins) plugin when it is
+loaded — `plugin:hyprbars:enabled`, `bar_height`, `bar_color`,
+`bar_text_font`, `bar_text_size`, `bar_text_weight`, `bar_text_align`,
+`bar_padding`, `bar_precedence_over_border`, `col.text`. A theme that sets any
+of them turns the bars on; the others turn them off. Without the plugin these
+keys are simply skipped, so the theme keeps working. Colours are `#rrggbbaa`, `rrggbbaa` or
 `rgba(rrggbbaa)`; several plus an angle make a gradient. Keys a theme leaves
 out stay as the user's own Hyprland config has them, and switching back to
 `prism` reloads that config — the user's decorations come back untouched.

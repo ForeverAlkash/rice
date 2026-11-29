@@ -53,8 +53,48 @@ Singleton {
         "decoration:shadow:enabled",
         "decoration:shadow:color",
         "decoration:shadow:range",
-        "decoration:shadow:render_power"
+        "decoration:shadow:render_power",
+        // the hyprbars plugin (window title bars), when it's loaded
+        "plugin:hyprbars:enabled",
+        "plugin:hyprbars:bar_height",
+        "plugin:hyprbars:bar_color",
+        "plugin:hyprbars:bar_text_font",
+        "plugin:hyprbars:bar_text_size",
+        "plugin:hyprbars:bar_text_weight",
+        "plugin:hyprbars:bar_text_align",
+        "plugin:hyprbars:bar_padding",
+        "plugin:hyprbars:bar_precedence_over_border",
+        "plugin:hyprbars:col.text"
     ]
+    // is the hyprbars plugin loaded? (it comes up with Hyprland, a moment after us)
+    property bool hyprbars: false
+    property int _hyprbarsTries: 0
+    function hyprbarsCheck() {
+        hyprbarsProc.running = true;
+    }
+    Process {
+        id: hyprbarsProc
+        command: ["hyprctl", "plugin", "list"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                if (text.includes("Plugin hyprbars")) {
+                    root.hyprbars = true;
+                    // the plugin comes up enabled by default: make the state match the theme
+                    root.hyprSync();
+                    if (!root.t)
+                        Quickshell.execDetached(["hyprctl", "eval", 'hl.config({ plugin = { hyprbars = { enabled = false } } })']);
+                    return;
+                }
+                if (root._hyprbarsTries++ < 8)
+                    hyprbarsWait.restart();
+            }
+        }
+    }
+    Timer {
+        id: hyprbarsWait
+        interval: 1000
+        onTriggered: root.hyprbarsCheck()
+    }
     // the last thing this process asked Hyprland for
     property string _hyprLast: ""
     property bool _hyprPending: false
@@ -64,10 +104,21 @@ Singleton {
         if (!root.t)
             return;
         const want = {};
+        let bars = false;
         if (t.hyprland)
-            for (const k of hyprKeys)
-                if (t.hyprland[k] !== undefined)
+            for (const k of hyprKeys) {
+                if (t.hyprland[k] === undefined)
+                    continue;
+                if (k.startsWith("plugin:hyprbars:")) {
+                    bars = true;
+                    if (hyprbars)
+                        want[k] = String(t.hyprland[k]);
+                } else
                     want[k] = String(t.hyprland[k]);
+            }
+        // the plugin's own switch follows the theme: on when it styles the bars
+        if (hyprbars && want["plugin:hyprbars:enabled"] === undefined)
+            want["plugin:hyprbars:enabled"] = String(bars);
         // a blur-only theme needs no snapshot: its rule is cheap to re-add
         if (Object.keys(want).length === 0) {
             if (blur) {
@@ -105,6 +156,13 @@ Singleton {
             return JSON.stringify(toks.map(t => t.toLowerCase()));
         const angle = toks.find(t => /^\d+deg$/.test(t));
         return JSON.stringify([colors, angle ?? "0deg"]);
+    }
+
+    // Hyprland's own decorations again; a reload drops what the theme set
+    function hyprRestore() {
+        Quickshell.execDetached(["hyprctl", "reload"]);
+        if (hyprbars)
+            Quickshell.execDetached(["hyprctl", "eval", 'hl.config({ plugin = { hyprbars = { enabled = false } } })']);
     }
 
     function hyprApplyNow(req) {
@@ -192,9 +250,11 @@ Singleton {
                     return;
                 }
                 _hyprTries = 0;
+                // colours come back as packed ints, so only the plain values tell "applied"
+                const isCol = v => hyprNorm(v).startsWith("[[");
                 let stale = false;
                 for (const k in hyprWant.want)
-                    if (hyprNorm(live[k] ?? "") !== hyprNorm(hyprWant.want[k]))
+                    if (!isCol(hyprWant.want[k]) && hyprNorm(live[k] ?? "") !== hyprNorm(hyprWant.want[k]))
                         stale = true;
                 if (stale || _hyprPending)
                     hyprApplyNow(hyprWant);
@@ -307,7 +367,7 @@ Singleton {
             root.t = null;
             // Hyprland's own decorations again: a reload drops what the theme set
             _hyprLast = "";
-            Quickshell.execDetached(["hyprctl", "reload"]);
+            hyprRestore();
         }
         onLoaded: root.apply(text())
         onLoadFailed: {
@@ -379,6 +439,7 @@ Singleton {
     }
 
     Component.onCompleted: {
+        hyprbarsCheck();
         bootSync();
         root.load();
     }

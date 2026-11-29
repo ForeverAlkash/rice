@@ -106,7 +106,7 @@ git clone https://github.com/ForeverAlkash/rice.git ~/rice
 cd ~/rice && ./install.sh
 ```
 
-The script installs everything in one pacman transaction (skipping what's already there), copies the configs into `~/.config` with timestamped backups, rewrites the author's absolute paths, seeds `config.json` from `config.example.json`, adds the PAM file for the lock screen and the logind drop-in for the power button, pulls wallpapers from upstream Prism, sets up ydotool gestures, and ships the **`prism` command** to `~/.local/bin` — a thin wrapper over the shell's IPC (`prism theme use midnight`, `prism dashboard tab home`…).
+The script installs everything in one pacman transaction (skipping what's already there), copies the configs into `~/.config` with timestamped backups, rewrites the author's absolute paths, seeds `config.json` from `config.example.json`, adds the PAM file for the lock screen and the logind drop-in for the power button, pulls wallpapers from upstream Prism, sets up ydotool gestures, builds the [hyprbars](https://github.com/hyprwm/hyprland-plugins) plugin (the window title bars system24 uses), and ships the **`prism` command** to `~/.local/bin` — a thin wrapper over the shell's IPC (`prism theme use midnight`, `prism dashboard tab home`…).
 
 > [!IMPORTANT]
 > It needs sudo for pacman and for the files it writes into `/etc` — it will ask for your password. The power-button drop-in takes effect after `systemctl kill -s HUP systemd-logind` (the script does it).
