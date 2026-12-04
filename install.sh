@@ -57,7 +57,7 @@ PKGS=(
     noto-fonts noto-fonts-emoji noto-fonts-cjk
     breeze-icons papirus-icon-theme adw-gtk-theme
     # mine
-    qt6ct easyeffects btop fastfetch mpv
+    qt6ct easyeffects btop fastfetch mpv imageviewer
     libinput-gestures ydotool
 )
 if (( ARCH )); then
@@ -106,6 +106,14 @@ ok "home paths -> $HOME (matugen, hyprland.lua, bookmarks, QtProject.conf)"
 if [[ ! -f $CFG/quickshell/config.json ]]; then
     sed "s|/home/[^/]*|$HOME|g" "$HERE/quickshell/config.example.json" > "$CFG/quickshell/config.json"
     ok "config.json (from config.example.json)"
+fi
+
+# image viewer: dark style by default (the "System" pick can't be detected
+# under Hyprland, and the viewer falls back to light)
+IVCONF="$CFG/AlienCowEatCake/Image Viewer.conf"
+if [[ -f $IVCONF ]] && ! grep -q "^Theme=" "$IVCONF"; then
+    sed -i '/^\[General\]$/a Theme=HEXARRAY:4461726b' "$IVCONF"
+    ok "image viewer: dark theme"
 fi
 command -v firefox >/dev/null || warn "config.json uses firefox as the browser; change apps.browser if you use another"
 
