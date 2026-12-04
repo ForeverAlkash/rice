@@ -137,6 +137,11 @@ Such a theme needs a `matugen/` folder whose palette template writes
 `prism theme install <url>` downloads carries no matugen folder and keeps the
 theme's own accent.
 
+The user keeps the last word: dashboard → Settings shows a **Matugen** switch
+under the theme row while such a theme is on, and `prism matugen set false`
+(also `set true`, `toggle`) does the same from a keybind or a script. Off, the
+theme keeps its own accent. The choice is `user.matugen` in `config.json`.
+
 ### matugen — per theme
 
 `themes/<name>/matugen/config.toml` is the theme's own matugen config: on

@@ -241,6 +241,18 @@ Scope {
         }
     }
 
+    IpcHandler {
+        target: "matugen"
+        // the active theme's matugen (when the theme carries one): whether its
+        // accent follows the wallpaper — `prism matugen set false`, `… toggle`
+        function set(on: bool): void {
+            Themes.setMatugen(on);
+        }
+        function toggle(): void {
+            Themes.setMatugen(!Themes.matugenOn);
+        }
+    }
+
     Process {
         id: themeUninstall
         property string name: ""

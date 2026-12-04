@@ -310,6 +310,16 @@ Item {
                             }
                         }
                     }
+                    // a theme that carries matugen: off, and its accent stops
+                    // following the wallpaper. Themes without one show no switch
+                    SettingRow {
+                        visible: Themes.themeMatugen
+                        icon: "palette"
+                        title: "Matugen"
+                        sub: "The theme's accent follows the wallpaper's dominant colour"
+                        checked: Config.user.matugen
+                        onToggled: v => Themes.setMatugen(v)
+                    }
                     SettingRow {
                         icon: "motion_play"
                         title: "Ambient motion"

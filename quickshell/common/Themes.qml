@@ -65,11 +65,17 @@ Singleton {
     property string _appliedFor: "prism"
     // the last applied theme carried raw Lua? then leaving it needs a reload
     property bool _hyprNeedsReload: false
-    // the theme's accent ladder follows the wallpaper: its own matugen config
-    // writes the dominant colour to .state on every wallpaper switch. Only a
-    // folder theme can: a flat file has no matugen folder, and then the palette
-    // on disk is whatever theme wrote it last
-    readonly property bool accentFromWallpaper: active && isFolder && t.accentFromWallpaper === true
+    // the active theme carries matugen and takes its accent from the wallpaper:
+    // its own matugen config writes the dominant colour to .state on every
+    // wallpaper switch. Only a folder theme can: a flat file has no matugen
+    // folder, and then the palette on disk is whatever theme wrote it last
+    readonly property bool themeMatugen: active && isFolder && t.accentFromWallpaper === true
+    // ... and only while the user keeps it on (Settings → Matugen, `prism matugen`).
+    // Before the config is read it counts as on; a stored "off" re-applies the theme
+    readonly property bool matugenOn: !Config.loaded || Config.user.matugen !== false
+    readonly property bool accentFromWallpaper: themeMatugen && matugenOn
+    onMatugenOnChanged: if (themeMatugen)
+        file.reload()
 
     // prism's own decorations — the palette owns the colours, the rest
     // mirrors hyprland.lua
@@ -457,6 +463,14 @@ Singleton {
         const l = names;
         Config.user.theme = l[(l.indexOf(selected) + 1) % l.length];
     }
+    // the Settings switch and `prism matugen set|toggle`: a theme that carries
+    // matugen on or off — its accent follows the wallpaper, or stays its own
+    function setMatugen(on) {
+        if (!themeMatugen || matugenOn === on)
+            return;
+        Config.user.matugen = on;
+        Osd.show("toggle", "palette", on ? "Matugen on · the accent follows the wallpaper" : "Matugen off · the theme's own accent", -1);
+    }
 
     // ---- loading ------------------------------------------------------------
 
@@ -481,8 +495,9 @@ Singleton {
         // wallpaper accent: accent-1…5 keep the theme's own lightness steps and
         // take the hue of the wallpaper's dominant colour — the one matugen wrote
         // to the palette — and its vividness where it has more. A flat file
-        // (installed by URL) has no matugen folder and keeps its own accent
-        if (j.accentFromWallpaper === true && (folder ?? isFolder))
+        // (installed by URL) has no matugen folder and keeps its own accent,
+        // and so does the theme while its matugen is switched off
+        if (j.accentFromWallpaper === true && (folder ?? isFolder) && matugenOn)
             accentLadder(j, self);
         const tokens = {};
         for (const name in j.map) {

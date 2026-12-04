@@ -12,6 +12,7 @@ if [ $# -eq 0 ]; then
     echo "usage: prism <target> <function> [args...]"
     echo
     echo "  theme      use|cycle|install <url>|uninstall <name> · toggle|light|dark"
+    echo "  matugen    set <true|false>|toggle — the active theme's accent vs the wallpaper"
     echo "  dashboard  tab <home|system|screen|network|audio|settings> · toggle"
     echo "  clock      open|close|toggle        launcher    open|close|toggle|search"
     echo "  wallpaper  toggle|random|set <path> screenshot  region|window|full|menu"
