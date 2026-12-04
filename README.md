@@ -19,7 +19,7 @@ Four looks ship; the picker lives in dashboard → Settings → Theme.
 | Theme | Body | Source |
 |---|---|---|
 | **prism** (default) | your wallpaper's palette via matugen, WCAG-safe text | generated live |
-| **system24** | square, 2px borders, DM Mono, flat TUI panels | [repo](https://github.com/ForeverAlkash/system24) · refact0r's palette |
+| **system24** | square, 2px borders, DM Mono, flat TUI panels; the accent takes the wallpaper's dominant colour via matugen | [repo](https://github.com/ForeverAlkash/system24) · refact0r's palette |
 | **midnight** | deep glass, compositor blur, big radii, blue outlines, Figtree | [repo](https://github.com/ForeverAlkash/midnight) · refact0r's palette |
 | **catppuccin-mocha** | flat opaque pastel, lavender→blue→mauve gradient | [repo](https://github.com/ForeverAlkash/catppuccin-mocha) · Catppuccin |
 
@@ -38,7 +38,7 @@ prism theme install https://raw.githubusercontent.com/ForeverAlkash/midnight/mai
 > [!TIP]
 > The install command fetches the theme's fonts along with it, and re-running the same URL updates an installed theme. The full list of installable looks is on the [theme list](https://github.com/ForeverAlkash/rice/wiki/Theme-list).
 
-One JSON per theme: palette, token map, shape knobs (radii, borders, opacity, glow, blur, flat, labels), fonts. Switching is live. The engine is `common/Themes.qml`; the format is on the [wiki](https://github.com/ForeverAlkash/rice/wiki/Themes).
+One JSON per theme: palette, token map, shape knobs (radii, borders, opacity, glow, blur, flat, labels), fonts. A theme may carry its own matugen templates too (`themes/<name>/matugen/`): system24 keeps its palette fixed and takes only its accent from the wallpaper. Switching is live. The engine is `common/Themes.qml`; the format is on the [wiki](https://github.com/ForeverAlkash/rice/wiki/Themes).
 
 ## Make it yours
 
@@ -86,8 +86,7 @@ Clock · power menu · wallpaper picker · lock screen
 ```
 hypr/        — hyprland.lua (Lua) + prism binds
 quickshell/  — the shell (Prism fork) + common/Themes.qml engine
-quickshell/themes/ — theme files (JSON) + fonts
-matugen/     — wallpaper → kitty / GTK / QT / bar templates
+quickshell/themes/ — theme files (JSON) + fonts + each theme's matugen templates
 kitty/ gtk-3.0/ gtk-4.0/ qt6ct/ — app themes
 install.sh   — the installer
 ```
@@ -123,7 +122,7 @@ Most of the installer's package list is in nixpkgs (hyprland, quickshell, matuge
 ```nix
 # inside home-manager.users.<you>
 xdg.configFile = lib.genAttrs
-  [ "hypr" "quickshell" "matugen" "kitty" "gtk-3.0" "gtk-4.0" "qt6ct" "cava" "btop" "fastfetch" "easyeffects" ]
+  [ "hypr" "quickshell" "kitty" "gtk-3.0" "gtk-4.0" "qt6ct" "cava" "btop" "fastfetch" "easyeffects" ]
   (d: { source = config.lib.file.mkOutOfStoreSymlink "/home/<you>/rice/${d}"; });
 
 # system level
@@ -143,11 +142,11 @@ Wallpapers pull from [upstream Prism](https://github.com/Jack02134x/prism-shell)
 From the clone root, then:
 
 ```sh
-for d in hypr quickshell matugen kitty gtk-3.0 gtk-4.0 qt6ct cava btop fastfetch easyeffects; do cp -rT "$d" ~/.config/"$d"; done
+for d in hypr quickshell kitty gtk-3.0 gtk-4.0 qt6ct cava btop fastfetch easyeffects; do cp -rT "$d" ~/.config/"$d"; done
 cp -t ~/.config/ libinput-gestures.conf kdeglobals dolphinrc mimeapps.list user-dirs.dirs QtProject.conf
 cp quickshell/config.example.json ~/.config/quickshell/config.json
 # the configs carry the author's home as absolute paths — point them at yours
-for f in matugen/config.toml hypr/hyprland.lua gtk-3.0/bookmarks QtProject.conf; do sed -i "s|/home/[^/]*|$HOME|g" ~/.config/"$f"; done
+for f in hypr/hyprland.lua gtk-3.0/bookmarks QtProject.conf quickshell/themes/*/matugen/config.toml; do sed -i "s|/home/[^/]*|$HOME|g" ~/.config/"$f"; done
 sed -i "s|/home/[^/]*|$HOME|g" ~/.config/quickshell/config.json
 printf 'auth        required    pam_unix.so\naccount     required    pam_unix.so\n' | sudo tee /etc/pam.d/hyprlock-password
 sudo mkdir -p /etc/systemd/logind.conf.d
