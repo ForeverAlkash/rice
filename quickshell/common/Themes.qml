@@ -66,8 +66,10 @@ Singleton {
     // the last applied theme carried raw Lua? then leaving it needs a reload
     property bool _hyprNeedsReload: false
     // the theme's accent ladder follows the wallpaper: its own matugen config
-    // writes the dominant colour to .state on every wallpaper switch
-    readonly property bool accentFromWallpaper: active && t.accentFromWallpaper === true
+    // writes the dominant colour to .state on every wallpaper switch. Only a
+    // folder theme can: a flat file has no matugen folder, and then the palette
+    // on disk is whatever theme wrote it last
+    readonly property bool accentFromWallpaper: active && isFolder && t.accentFromWallpaper === true
 
     // prism's own decorations — the palette owns the colours, the rest
     // mirrors hyprland.lua
@@ -458,9 +460,10 @@ Singleton {
 
     // ---- loading ------------------------------------------------------------
 
-    // `name` is the theme the text belongs to: bootSync reads it before the
-    // config (and so `selected`) is in
-    function apply(text, name) {
+    // `name` is the theme the text belongs to and `folder` whether it comes
+    // from a theme folder: bootSync knows both before the config (and so
+    // `selected`, `isFolder`) is in
+    function apply(text, name, folder) {
         const self = name ?? selected;
         if (text === "") {
             root.t = null;
@@ -477,8 +480,9 @@ Singleton {
         }
         // wallpaper accent: accent-1…5 keep the theme's own lightness steps and
         // take the hue of the wallpaper's dominant colour — the one matugen wrote
-        // to the palette — and its vividness where it has more
-        if (j.accentFromWallpaper === true)
+        // to the palette — and its vividness where it has more. A flat file
+        // (installed by URL) has no matugen folder and keeps its own accent
+        if (j.accentFromWallpaper === true && (folder ?? isFolder))
             accentLadder(j, self);
         const tokens = {};
         for (const name in j.map) {
@@ -613,7 +617,7 @@ Singleton {
             }
             const txt = bootTheme.text();
             if (txt)
-                apply(txt, sel);
+                apply(txt, sel, bootTheme.path.includes("/" + sel + "/"));
         } catch (e) {}
     }
 
