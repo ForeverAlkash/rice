@@ -42,6 +42,6 @@ Scope {
     CornerStrip {
         screen: root.modelData
         isTop: false
-        visible: Config.fx.corners && !Motion.calm
+        visible: Config.fx.corners && !Themes.squared && !Motion.calm
     }
 }

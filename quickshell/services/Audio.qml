@@ -76,7 +76,11 @@ Singleton {
         objects: [root.sink, root.source].concat(root.sinks ?? []).concat(root.sources ?? []).concat(root.streams ?? []).filter(o => !!o)
     }
 
-    readonly property string icon: muted ? "volume_off" : volume > 0.66 ? "volume_high" : volume > 0.33 ? "volume_medium" : volume > 0 ? "volume_low" : "volume_mute"
+    // the speaker icon for a volume and a mute state
+    function iconOf(v, isMuted) {
+        return isMuted ? "volume_off" : v > 0.66 ? "volume_high" : v > 0.33 ? "volume_medium" : v > 0 ? "volume_low" : "volume_mute";
+    }
+    readonly property string icon: iconOf(volume, muted)
     readonly property string micIcon: micMuted ? "microphone_off" : "microphone"
 
     function setVolume(v) {
@@ -148,20 +152,23 @@ Singleton {
         return p["application.icon-name"] || p["application.process.binary"] || "audio-x-generic";
     }
 
-    // OSD on any volume change, whoever made it
+    // OSD on any volume change, whoever made it. The handlers read the object
+    // that changed (`target`), not the volume/muted/icon properties above:
+    // inside a change handler those can still hold the previous value, and the
+    // OSD then showed the step before the last one — and mute as un-muted.
     Connections {
         target: root.sink?.audio ?? null
         function onVolumeChanged() {
-            Osd.show("volume", root.icon, "Volume", root.volume);
+            Osd.show("volume", iconOf(target.volume, target.muted), "Volume", target.volume);
         }
         function onMutedChanged() {
-            Osd.show("volume", root.icon, root.muted ? "Muted" : "Volume", root.muted ? 0 : root.volume);
+            Osd.show("volume", iconOf(target.volume, target.muted), target.muted ? "Muted" : "Volume", target.muted ? 0 : target.volume);
         }
     }
     Connections {
         target: root.source?.audio ?? null
         function onMutedChanged() {
-            Osd.show("mic", root.micIcon, root.micMuted ? "Microphone muted" : "Microphone on", -1);
+            Osd.show("mic", target.muted ? "microphone_off" : "microphone", target.muted ? "Microphone muted" : "Microphone on", -1);
         }
     }
 }

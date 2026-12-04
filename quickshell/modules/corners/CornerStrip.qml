@@ -26,7 +26,8 @@ PanelWindow {
     mask: Region {}
 
     Repeater {
-        model: Config.fx.corners ? [true, false] : []
+        // square themes (rounding 0) draw no corners
+        model: Config.fx.corners && !Themes.squared ? [true, false] : []
 
         Shape {
             required property bool modelData
