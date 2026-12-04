@@ -12,8 +12,9 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("sleep 1; awww restore 2>/dev/null || awww img '" .. shell .. "/.state/wallpaper' --transition-type fade")
     hl.exec_cmd("pidof quickshell >/dev/null || quickshell")
     -- window title bars for the themes that use them (hyprbars plugin); only
-    -- where it has been built, so a machine without it just skips this
-    hl.exec_cmd("[ -f '" .. os.getenv("HOME") .. "/.local/src/hyprland-plugins/build/hyprbars/libhyprbars.so' ] && hyprctl plugin load '" .. os.getenv("HOME") .. "/.local/src/hyprland-plugins/build/hyprbars/libhyprbars.so'")
+    -- where it has been built, so a machine without it just skips this. On a
+    -- cold login hyprctl outruns Hyprland's socket, hence the wait
+    hl.exec_cmd("sleep 2; [ -f '" .. os.getenv("HOME") .. "/.local/src/hyprland-plugins/build/hyprbars/libhyprbars.so' ] && hyprctl plugin load '" .. os.getenv("HOME") .. "/.local/src/hyprland-plugins/build/hyprbars/libhyprbars.so'")
     -- Bluetooth pairing agent; without it headphones drop on passkey requests
     hl.exec_cmd("pgrep -x bt-agent >/dev/null || bt-agent -c NoInputNoOutput")
     -- pgrep -f here would match this sh -c line itself; -x matches by exact

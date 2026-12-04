@@ -59,6 +59,16 @@ bind(mainMod .. " + ALT + E",          hl.dsp.exec_cmd("qs ipc call toggle easye
 bind(mainMod .. " + ALT + Space",      hl.dsp.window.move({ workspace = "special:minimize", follow = false }))
 bind(mainMod .. " + SHIFT + Space",    hl.dsp.workspace.toggle_special("minimize"))
 
+---- ZOOM (loupe around the cursor) ----
+-- cycles off -> 2x -> 3.5x -> off. Compositor-level, so it follows the cursor
+-- instantly and works over fullscreen videos and games.
+local zoomSteps = { 1, 2, 3.5 }
+local zoomIdx   = 1
+bind(mainMod .. " + backslash", function()
+    zoomIdx = zoomIdx % #zoomSteps + 1
+    hl.config({ cursor = { zoom_factor = zoomSteps[zoomIdx] } })
+end)
+
 ---- SESSION ----
 bind(mainMod .. " + L",                hl.dsp.exec_cmd("qs ipc call lock lock"))
 

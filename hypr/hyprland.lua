@@ -168,19 +168,19 @@ hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
 
 hl.window_rule({
     name  = "float-dialogs",
-    match = { class = "^(pavucontrol|org.pulseaudio.pavucontrol|nm-connection-editor|blueman-manager|xdg-desktop-portal-gtk|hyprland-share-picker)$" },
+    match = { class = "pavucontrol|org.pulseaudio.pavucontrol|nm-connection-editor|blueman-manager|xdg-desktop-portal-gtk|hyprland-share-picker" },
     float = true,
 })
 
 hl.window_rule({
     name = "float steam",
-    match = {class = "^(steam)$", title ~= "Steam"},
+    match = {class = "steam", title ~= "Steam"},
     float = true
 })
 
 hl.window_rule({
     name  = "kitty",
-    match = { class = "^(kitty)$" },
+    match = { class = "kitty" },
 })
 
 hl.window_rule({
@@ -190,24 +190,30 @@ hl.window_rule({
 
 hl.window_rule({
     name  = "float-discord",
-    match = { class = "^(discord)$" },
+    match = { class = "discord" },
     float = true,
     size = "1800 1000",
 })
 
 hl.window_rule({
     name  = "float-AyuGram",
-    match = { class = "^(org.telegram.desktop)$" },
+    match = { class = "org.telegram.desktop" },
     float = true,
     size = "1800 1000",
 })
 
 hl.window_rule({
     name    = "picture-in-picture",
-    match   = { title = "^(Picture-in-Picture|Картинка в картинке)$" },
+    match   = { title = "Picture-in-Picture|Картинка в картинке" },
     float   = true,
     pin     = true,
     opacity = "1.0 override",
+})
+
+hl.window_rule({
+    name = "Image Viewer",
+    match = {class = "com.github.aliencoweatcake.imageviewer"},
+    float = true
 })
 
 ------------------
