@@ -1,6 +1,6 @@
 {
     "name": "system24",
-    "description": "TUI style: neutral greys, one purple accent, DM Mono, square corners, 2px borders. The colours are the :root block of refact0r's system24, verbatim (https://github.com/refact0r/system24, MIT).",
+    "description": "TUI style: neutral greys, one accent, DM Mono, square corners, 2px borders. The colours are the :root block of refact0r's system24, verbatim (https://github.com/refact0r/system24, MIT); the accent follows the wallpaper's dominant colour.",
     "font": {
         "text": "DM Mono",
         "display": "DM Mono",
@@ -17,10 +17,11 @@
         "flat": true,
         "labels": true
     },
+    "accentFromWallpaper": true,
     "hyprland": {
         "decoration:rounding": 0,
         "general:border_size": 2,
-        "general:col.active_border": "rgba(b589d6ff)",
+        "general:col.active_border": "token:accent-2",
         "general:col.inactive_border": "rgba(2e2e2eff)",
         "decoration:shadow:enabled": false,
         "plugin:hyprbars:enabled": true,
@@ -31,7 +32,7 @@
         "plugin:hyprbars:bar_text_align": "left",
         "plugin:hyprbars:bar_padding": 10,
         "plugin:hyprbars:bar_precedence_over_border": true,
-        "plugin:hyprbars:col.text": "rgba(b589d6ff)"
+        "plugin:hyprbars:col.text": "token:accent-2"
     },
     "colors": {
         "text-0": "var(--bg-4)",

@@ -86,13 +86,17 @@ copy() { # $1 = relative path in repo
     cp -r "$src" "$dst"
     ok "$1"
 }
-for d in hypr quickshell matugen kitty gtk-3.0 gtk-4.0 qt6ct cava btop fastfetch easyeffects; do copy "$d"; done
+for d in hypr quickshell kitty gtk-3.0 gtk-4.0 qt6ct cava btop fastfetch easyeffects; do copy "$d"; done
 for f in libinput-gestures.conf kdeglobals dolphinrc mimeapps.list user-dirs.dirs QtProject.conf; do copy "$f"; done
 
 # ------------------------------------------------------------------ paths ----
 # some configs carry the author's home as absolute paths — point them at yours
-for f in matugen/config.toml hypr/hyprland.lua gtk-3.0/bookmarks QtProject.conf; do
+for f in hypr/hyprland.lua gtk-3.0/bookmarks QtProject.conf quickshell/themes/prism/matugen/config.toml; do
     [[ -f $CFG/$f ]] && sed -i "s|/home/[^/]*|$HOME|g" "$CFG/$f"
+done
+# any theme may bring its own matugen config (themes/<name>/matugen/)
+for f in "$CFG"/quickshell/themes/*/matugen/config.toml; do
+    [[ -f $f ]] && sed -i "s|/home/[^/]*|$HOME|g" "$f"
 done
 ok "home paths -> $HOME (matugen, hyprland.lua, bookmarks, QtProject.conf)"
 

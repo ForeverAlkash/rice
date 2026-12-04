@@ -4,6 +4,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs.services
 
 // Material You palette read live from the Lua module matugen already writes for
 // Hyprland. Every colour cross-fades when the wallpaper (and so the palette) changes.
@@ -19,6 +20,9 @@ Singleton {
     property var palTo: ({})
     property real blend: 1
     property string wallpaper: ""
+    // bumps with every palette read: what a theme taking its accent from the
+    // wallpaper follows (Themes.qml)
+    property int palVersion: 0
     readonly property string wallpaperUrl: wallpaper !== "" ? "file://" + wallpaper : Config.loaded ? "file://" + Config.wallpaper.copyTo : ""
 
     function rgb(hex) {
@@ -177,7 +181,9 @@ Singleton {
     // built from these plus matugen's primary/secondary/tertiary — no rainbow.
     ColorQuantizer {
         id: quant
-        source: Themes.active ? "" : root.wallpaperUrl
+        // a theme's colours are its own (a wallpaper accent comes through matugen).
+        // The quantizer takes a URL: a bare path only makes it fail to load
+        source: Themes.active ? "" : (Wallpapers.current !== "" ? "file://" + Wallpapers.current : root.wallpaperUrl)
         depth: 3
         rescaleSize: 96
     }
@@ -344,6 +350,7 @@ Singleton {
         const first = Object.keys(palTo).length === 0;
         palFrom = palTo;
         palTo = out;
+        palVersion++;
         if (first) {
             blend = 1;
         } else {

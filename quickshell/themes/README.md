@@ -1,13 +1,30 @@
 # Theme files
 
-A theme is one JSON file in `themes/`: `themes/<name>.json`. Pick it with the
-Theme row in dashboard → Settings (writes `user.theme` in `config.json`, or
-`qs ipc call theme use <name>`).
+A theme is a folder in `themes/`:
+
+```
+themes/
+  prism/            — the built-in wallpaper palette theme
+    matugen/          — its matugen config + templates (runs on wallpaper switch)
+  system24/
+    system24.json     — the theme definition
+    matugen/          — its matugen config + templates, and the wallpaper's dominant colour
+    fonts/            — fonts the theme ships (loaded at startup)
+  midnight/
+    midnight.json
+    fonts/
+```
+
+Flat files (`themes/<name>.json`) work too — that's what
+`prism theme install <url>` downloads. Folder themes install by cloning into
+`themes/<name>/`. Pick a theme with the Theme row in dashboard → Settings
+(writes `user.theme` in `config.json`), or `qs ipc call theme use <name>`.
 
 `"prism"` (the default) is no file at all — the wallpaper palette that matugen
 writes. A theme file instead brings fixed colours: nothing depends on the
-wallpaper, switching wallpapers does not recolour the shell. A broken or
-missing file falls back to the wallpaper palette with a warning in `qs log`.
+wallpaper, switching wallpapers does not recolour the shell (one exception,
+`accentFromWallpaper` below). A broken or missing file falls back to the
+wallpaper palette with a warning in `qs log`.
 
 ## Format
 
@@ -19,6 +36,7 @@ missing file falls back to the wallpaper palette with a warning in `qs log`.
     "font":    { "text": "...", "display": "...", "mono": "..." },
     "fonts":   [ "fonts/SomeFont-Regular.ttf", ... ],  // shipped files, relative to themes/
     "shape":   { "rounding": 8, "border": 1, "flat": false, "labels": false },
+    "accentFromWallpaper": true,   // optional: the accent follows the wallpaper, see below
     "metrics": { ... },    // optional layout overrides, px numbers
     "hyprland": { ... }    // optional window decorations, see below
 }
@@ -53,9 +71,9 @@ example — it ports refact0r's system24 palette verbatim.
 
 ### hyprland — window decorations
 
-A theme may restyle Hyprland's windows too: rounding, borders, the shadow.
-Keys are Hyprland 0.55+ option paths from a fixed whitelist (nothing else gets
-through — a downloaded theme can't reach `exec` or binds):
+A theme may restyle Hyprland itself: a top-level `hyprland` object with any
+config keys (Hyprland 0.55+ paths) plus `"hyprlandEval"` — raw Lua strings for
+things the keys can't say (layerrules, window rules):
 
 ```json
 "hyprland": {
@@ -63,23 +81,75 @@ through — a downloaded theme can't reach `exec` or binds):
     "general:border_size": 1,
     "general:col.active_border": "rgba(46aec5ff) rgba(58bed5ff) 45deg",
     "general:col.inactive_border": "rgba(16181dff)",
-    "decoration:shadow:enabled": false
+    "decoration:shadow:enabled": false,
+    "plugin:hyprbars:bar_height": 22,
+    "plugin:hyprbars:bar_text_font": "DM Mono",
+    "plugin:hyprbars:col.text": "rgba(b589d6ff)"
 }
 ```
 
-Also allowed: `decoration:shadow:color`, `decoration:shadow:range`,
-`decoration:shadow:render_power`, and the window title bars of the
-[hyprbars](https://github.com/hyprwm/hyprland-plugins) plugin when it is
-loaded — `plugin:hyprbars:enabled`, `bar_height`, `bar_color`,
-`bar_text_font`, `bar_text_size`, `bar_text_weight`, `bar_text_align`,
-`bar_padding`, `bar_precedence_over_border`, `col.text`. A theme that sets any
-of them turns the bars on; the others turn them off. Without the plugin these
-keys are simply skipped, so the theme keeps working. Colours are `#rrggbbaa`, `rrggbbaa` or
-`rgba(rrggbbaa)`; several plus an angle make a gradient. Keys a theme leaves
-out stay as the user's own Hyprland config has them, and switching back to
-`prism` reloads that config — the user's decorations come back untouched.
+Values may also be a list (`[14, "rgba(46aec5ff)"]`-style objects work too —
+anything JSON). Keys the theme leaves out stay as the user's own config has
+them; switching back to `prism` reloads that config and reapplies the
+palette-derived borders.
 
-`shape.blur: true` additionally lets Hyprland blur the shell's dashboard layer.
+The `plugin:hyprbars:*` keys style the title bars of the
+[hyprbars](https://github.com/hyprwm/hyprland-plugins) plugin when it is
+loaded; a theme that sets any of them turns the bars on, the others turn them
+off. Without the plugin these keys are skipped and the theme keeps working.
+
+**prism's own profile**: the wallpaper palette owns the borders
+(`primary + tertiary` active, `surface + outline` inactive) — they refresh on
+every wallpaper switch. With a theme active, wallpapers leave Hyprland alone —
+except the `token:` values of an `accentFromWallpaper` theme, which follow the
+new accent.
+
+### accentFromWallpaper — a fixed theme with a living accent
+
+`"accentFromWallpaper": true` keeps everything fixed except the main accent. On
+every wallpaper switch the theme's matugen (next section) runs as usual and
+writes the wallpaper's dominant colour into the palette as `source_color`; the
+engine then rebuilds the theme's `accent-1..5` ladder after it. The hue comes
+from the wallpaper, the lightness steps stay the theme's own, and the colour is
+at least as vivid as the theme's accent.
+
+matugen ranks a wallpaper's colours, most dominant first — and the first one is
+often a near-black or a grey. The ladder takes the first that is clearly neither
+(grey: OKLCH chroma under 0.06, black: lightness under 0.30); when the dominant
+one doesn't qualify, the shell asks matugen for the others
+(`scripts/matugen-rank.sh`). A wallpaper with no such colour at all leaves the
+theme's own accent in place.
+
+Values in the `hyprland` section can follow the accent with `"token:<name>"`
+references — the name of a `map` token, or one of `accent-1..5`:
+
+```json
+"accentFromWallpaper": true,
+"hyprland": {
+    "general:col.active_border": "token:accent-2",
+    "plugin:hyprbars:col.text": "token:accent-2"
+}
+```
+
+system24 uses this: the TUI look, with an accent that follows the wallpaper.
+Such a theme needs a `matugen/` folder whose palette template writes
+`M.source_color` (copy system24's).
+
+### matugen — per theme
+
+`themes/<name>/matugen/config.toml` is the theme's own matugen config: on
+every wallpaper switch the shell runs `matugen -c <that config>`, so a theme
+decides what its palette drives (prism generates `.state/colors.lua` for the
+shell and the GTK colours). The shell runs it again when the theme is switched
+on, so its files always match the active theme. A theme with
+`accentFromWallpaper` always starts from matugen's most dominant colour (index
+0), whatever `wallpaper.matugenIndex` says. A theme without a `matugen/` folder
+gets none — wallpaper switches then recolour nothing, and GTK/kitty stay in the
+last prism activation's colours.
+
+> [!WARNING]
+> A theme's hyprland part can say anything to the compositor (up to running
+> commands through `hyprlandEval`) — only install themes you trust.
 
 ### metrics — optional layout overrides
 

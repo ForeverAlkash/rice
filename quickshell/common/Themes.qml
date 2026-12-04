@@ -5,15 +5,25 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.common
+import qs.services
 
 // Theme files. `Config.user.theme` is "prism" — the wallpaper palette that
-// matugen writes — or the name of a file in themes/. A theme file brings its
-// own colours and nothing in it depends on the wallpaper. Theme.qml asks here
-// first and falls back to the matugen palette, so "prism" is simply "no file".
+// matugen writes — or the name of a theme in themes/. A theme brings its own
+// colours; with "accentFromWallpaper" its accent ladder takes the hue of the
+// wallpaper's dominant colour instead (matugen's, see apply()). Theme.qml asks
+// here first and falls back to the matugen palette, so "prism" is "no file".
 Singleton {
     id: root
 
     readonly property string dir: Config.shellDir + "/themes"
+    // folder themes live in themes/<name>/, flat ones in themes/<name>.json
+    readonly property bool isFolder: (layouts[selected] ?? "").startsWith("dir:")
+    // the theme file inside a folder theme: theme.json or <name>.json
+    readonly property string themeFile: isFolder ? (layouts[selected] ?? "").split(":")[1] : selected + ".json"
+    readonly property string themeDir: isFolder ? dir + "/" + selected : dir
+    // the matugen config of the active theme: prism always ships one, file
+    // themes only when they carry a matugen/ folder
+    readonly property string matugenConfig: dir + "/" + (active ? selected : "prism") + "/matugen/config.toml"
     readonly property string selected: Config.loaded ? String(Config.user.theme) : "prism"
     // the wallpaper palette itself: no file. "Dynamic" is the old spelling, still honoured
     readonly property bool dynamicMode: selected === "prism" || selected === "Dynamic" || selected === ""
@@ -38,34 +48,41 @@ Singleton {
     // shape.blur: Hyprland blurs the shell's dashboard layer while the theme is on
     readonly property bool blur: active && t.blur === true
 
-    // ---- Hyprland decorations: a theme file may carry a top-level "hyprland"
-    // object — values for a curated whitelist of decoration keys (Hyprland
-    // 0.55+ paths). Applied through `hyprctl eval "hl.config({...})"`
-    // (`hyprctl keyword` answers "unknown request" on these builds); the keys
-    // a theme doesn't set come from the config again via a preceding
-    // `hyprctl reload`, and switching back to prism is just that reload.
-    // Whitelist only — a downloaded theme must not reach exec/bind.
-    readonly property var hyprKeys: [
-        "decoration:rounding",
-        "general:col.active_border",
-        "general:col.inactive_border",
-        "general:border_size",
-        "decoration:shadow:enabled",
-        "decoration:shadow:color",
-        "decoration:shadow:range",
-        "decoration:shadow:render_power",
-        // the hyprbars plugin (window title bars), when it's loaded
-        "plugin:hyprbars:enabled",
-        "plugin:hyprbars:bar_height",
-        "plugin:hyprbars:bar_color",
-        "plugin:hyprbars:bar_text_font",
-        "plugin:hyprbars:bar_text_size",
-        "plugin:hyprbars:bar_text_weight",
-        "plugin:hyprbars:bar_text_align",
-        "plugin:hyprbars:bar_padding",
-        "plugin:hyprbars:bar_precedence_over_border",
-        "plugin:hyprbars:col.text"
-    ]
+    // ---- Hyprland decorations. Every theme owns a piece of Hyprland:
+    // a top-level "hyprland" object with any config keys (Hyprland 0.55+
+    // paths), applied through `hyprctl eval "hl.config({...})"`
+    // (`hyprctl keyword` answers "unknown request" on these builds), plus
+    // "hyprlandEval": raw Lua for anything the keys can't say (layerrules,
+    // window rules). prism has a built-in profile too: its borders follow the
+    // matugen palette and refresh on wallpaper switches, while a file theme
+    // pins its own values and wallpapers stop touching them. A theme's
+    // hyprland part can say anything — only install themes you trust.
+    property string _hyprLast: ""
+    property bool _hyprPending: false
+    property int _hyprTries: 0
+    property var hyprWant: ({})
+    // the theme whose decorations Hyprland currently wears
+    property string _appliedFor: "prism"
+    // the last applied theme carried raw Lua? then leaving it needs a reload
+    property bool _hyprNeedsReload: false
+    // the theme's accent ladder follows the wallpaper: its own matugen config
+    // writes the dominant colour to .state on every wallpaper switch
+    readonly property bool accentFromWallpaper: active && t.accentFromWallpaper === true
+
+    // prism's own decorations — the palette owns the colours, the rest
+    // mirrors hyprland.lua
+    function prismProfile() {
+        return {
+            "decoration:rounding": "10",
+            "general:border_size": "2",
+            "general:col.active_border": hyprHex(Theme.primary) + " " + hyprHex(Theme.tertiary) + " 45deg",
+            "general:col.inactive_border": hyprHex(Theme.surface) + " " + hyprHex(Theme.outline) + " 45deg",
+            "decoration:shadow:enabled": "true",
+            "decoration:shadow:color": "rgba(000000ff)",
+            "plugin:hyprbars:enabled": "false"
+        };
+    }
+
     // is the hyprbars plugin loaded? (it comes up with Hyprland, a moment after us)
     property bool hyprbars: false
     property int _hyprbarsTries: 0
@@ -81,8 +98,6 @@ Singleton {
                     root.hyprbars = true;
                     // the plugin comes up enabled by default: make the state match the theme
                     root.hyprSync();
-                    if (!root.t)
-                        Quickshell.execDetached(["hyprctl", "eval", 'hl.config({ plugin = { hyprbars = { enabled = false } } })']);
                     return;
                 }
                 if (root._hyprbarsTries++ < 8)
@@ -95,87 +110,208 @@ Singleton {
         interval: 1000
         onTriggered: root.hyprbarsCheck()
     }
-    // the last thing this process asked Hyprland for
-    property string _hyprLast: ""
-    property bool _hyprPending: false
-    property int _hyprTries: 0
 
     function hyprSync() {
-        if (!root.t)
-            return;
-        const want = {};
-        let bars = false;
-        if (t.hyprland)
-            for (const k of hyprKeys) {
-                if (t.hyprland[k] === undefined)
-                    continue;
-                if (k.startsWith("plugin:hyprbars:")) {
-                    bars = true;
-                    if (hyprbars)
-                        want[k] = String(t.hyprland[k]);
-                } else
-                    want[k] = String(t.hyprland[k]);
-            }
-        // the plugin's own switch follows the theme: on when it styles the bars
-        if (hyprbars && want["plugin:hyprbars:enabled"] === undefined)
-            want["plugin:hyprbars:enabled"] = String(bars);
-        // a blur-only theme needs no snapshot: its rule is cheap to re-add
-        if (Object.keys(want).length === 0) {
-            if (blur) {
-                const last = "blur";
-                if (last !== _hyprLast) {
-                    _hyprLast = last;
-                    Quickshell.execDetached(["hyprctl", "eval", 'hl.config({ layerrule = { "blur, prism-dashboard" } })']);
+        let want = {};
+        let evals = [];
+        let reloadFirst = false;
+        if (root.t) {
+            if (t.hyprland)
+                for (const k in t.hyprland) {
+                    let v = String(t.hyprland[k]);
+                    // "token:<name>" pulls the colour from the theme's tokens, so
+                    // keys like the window border follow a wallpaper-driven accent
+                    const tm = v.match(/^token:([\w-]+)$/);
+                    if (tm) {
+                        const c = t.tokens[tm[1]];
+                        if (c === undefined)
+                            continue;                  // nothing behind it: Hyprland keeps its value
+                        v = hyprHex(c);
+                    }
+                    want[k] = v;
                 }
-            }
-            return;
+            if (t.hyprlandEval)
+                for (const e of t.hyprlandEval)
+                    if (typeof e === "string" && e !== "")
+                        evals.push(e);
+            // the hyprbars plugin's keys only apply while it is loaded; its
+            // switch follows the theme: on when it styles the bars
+            const hasBars = Object.keys(want).some(k => k.startsWith("plugin:hyprbars:"));
+            if (hasBars && !hyprbars)
+                for (const k in want)
+                    if (k.startsWith("plugin:hyprbars:"))
+                        delete want[k];
+            if (hyprbars && want["plugin:hyprbars:enabled"] === undefined)
+                want["plugin:hyprbars:enabled"] = String(hasBars);
+            if (hyprbars && !hasBars)
+                want["plugin:hyprbars:enabled"] = "false";
+            // a NEW file theme starts from the config's own values; a
+            // re-read of the same theme (accent refresh) must not reload —
+            // the deferred reload parse races and erases the accent
+            reloadFirst = _appliedFor !== selected;
+            _hyprNeedsReload = evals.length > 0;
+        } else {
+            want = prismProfile();
+            if (!hyprbars)
+                delete want["plugin:hyprbars:enabled"];
+            // the previous theme's raw Lua needs a reload to undo; a plain
+            // palette update (same profile, new colours) doesn't
+            reloadFirst = _appliedFor !== "prism" || _hyprNeedsReload;
         }
-        const last = JSON.stringify([want, blur]);
+        if (Object.keys(want).length === 0)
+            return;
+        const last = JSON.stringify([want, blur, reloadFirst, evals]);
         if (last === _hyprLast && !_hyprPending)
             return;
         _hyprLast = last;
-        hyprWant = { want: want, blur: blur };
+        hyprWant = { want: want, blur: blur, evals: evals, reloadFirst: reloadFirst };
         // a snapshot is in flight: it will pick this request up when it lands
         if (hyprSnap.running) {
             _hyprPending = true;
             return;
         }
-        hyprSnap.command = ["sh", "-c", 'for k in "$@"; do printf "%s " "$k"; hyprctl getoption -j "$k" 2>/dev/null | tr -d "\\n"; echo; done', "sh"].concat(hyprKeys);
+        hyprSnap.command = ["sh", "-c", 'for k in "$@"; do printf "%s " "$k"; hyprctl getoption -j "$k" 2>/dev/null | tr -d "\\n"; echo; done', "sh"].concat(Object.keys(want));
         hyprSnap.running = true;
     }
 
-    // one value as Hyprland reports/accepts gradients: colour list + angle
-    function hyprNorm(v) {
-        const toks = String(v).trim().split(/\s+/).filter(t => t !== "");
-        const hex = t => {
-            const m = t.match(/^(?:rgba\(|#)?([0-9a-fA-F]{6,8})\)?$/);
-            return m ? (m[1].length === 6 ? m[1] + "ff" : m[1]).toLowerCase() : null;
-        };
-        const colors = toks.map(hex);
-        if (colors.includes(null))
-            return JSON.stringify(toks.map(t => t.toLowerCase()));
-        const angle = toks.find(t => /^\d+deg$/.test(t));
-        return JSON.stringify([colors, angle ?? "0deg"]);
+    // a colour the way Hyprland's config spells it: "rrggbbaa". (A colour's
+    // toString() is no use here: it drops the alpha of an opaque colour.)
+    function hyprHex(c) {
+        const h = n => Math.round(n * 255).toString(16).padStart(2, "0");
+        return h(c.r) + h(c.g) + h(c.b) + h(c.a);
     }
 
-    // Hyprland's own decorations again; a reload drops what the theme set
-    function hyprRestore() {
-        Quickshell.execDetached(["hyprctl", "reload"]);
-        if (hyprbars)
-            Quickshell.execDetached(["hyprctl", "eval", 'hl.config({ plugin = { hyprbars = { enabled = false } } })']);
+    // one value normalised for comparison: colour tokens become aarrggbb. The
+    // theme's values are "rrggbbaa" (bare, rgba(..) or #..); `hyprctl getoption`
+    // prints "aarrggbb"
+    function hyprNorm(v, live) {
+        const toks = String(v).trim().split(/\s+/).filter(t => t !== "");
+        const norm = t => {
+            const m = t.match(/^(?:rgba\(|#)?([0-9a-fA-F]{6,8})\)?$/);
+            if (!m)
+                return t.toLowerCase();
+            const h = m[1].toLowerCase();
+            if (h.length === 6)
+                return "ff" + h;
+            return live ? h : h.slice(6) + h.slice(0, 6);
+        };
+        return JSON.stringify(toks.map(norm));
+    }
+
+    // is the live value the wanted one? (plugin colour options answer with an int)
+    function hyprSame(live, want) {
+        let l = String(live ?? "");
+        if (/^\d+$/.test(l) && /^(?:rgba\(|#)?[0-9a-fA-F]{6,8}\)?$/.test(String(want).trim().split(/\s+/)[0]))
+            l = Number(l).toString(16).padStart(8, "0");
+        return hyprNorm(l, true) === hyprNorm(want);
+    }
+
+    // the image the palette is made from: the one the last matugen run used
+    // (the wallpaper, or the live wallpaper's frame)
+    readonly property string matugenImage: Theme.wallpaper !== "" ? Theme.wallpaper : Config.wallpaper.copyTo
+    // the seed index matugen starts from: a theme with a wallpaper accent
+    // always wants the most dominant colour, whatever the palette theme is set to
+    function matugenIndex() {
+        return accentFromWallpaper ? 0 : Config.wallpaper.matugenIndex;
+    }
+
+    // the applied theme's matugen regenerates its palette files (prism: the
+    // wallpaper palette; a theme with a matugen folder: its own colours plus
+    // the wallpaper's dominant one). A theme without a matugen folder is skipped.
+    function matugenRun(index) {
+        matugenProc.command = ["sh", "-c",
+            '[ -f "$2" ] || exit 0; matugen image "$1" -c "$2" -m "$3" $4 --source-color-index "$5" >/dev/null 2>&1',
+            "sh", matugenImage, root.matugenConfig,
+            Config.wallpaper.mode, Wallpapers.schemeArg, String(index)];
+        matugenProc.running = true;
+    }
+    Process {
+        id: matugenProc
+    }
+
+    // ---- wallpaper accent ---------------------------------------------------
+    // matugen ranks a wallpaper's colours, most dominant first — and the first
+    // one is often a near-black or a grey. The accent takes the first that is
+    // clearly neither; when the one in the palette doesn't qualify, the other
+    // ranked colours are asked for, once per wallpaper.
+    property string _probeKey: ""         // the palette (wallpaper + colour) a probe is about
+    property string _probeState: "idle"   // idle | running | none (nothing usable in it)
+    property string _probeFor: ""
+    property bool _probeAgain: false
+    function accentProbe(key) {
+        if (probeProc.running) {
+            _probeAgain = true;
+            return;
+        }
+        _probeFor = key;
+        probeProc.command = ["sh", Config.shellDir + "/scripts/matugen-rank.sh", matugenImage, "1"];
+        probeProc.running = true;
+        probeWatch.restart();
+    }
+    // a probe that never answers (matugen gone, a run that wrote nothing) must
+    // not keep the theme waiting: the theme's own accent it is
+    Timer {
+        id: probeWatch
+        interval: 6000
+        onTriggered: if (root._probeState === "running") {
+            root._probeState = "none";
+            file.reload();
+        }
+    }
+    Process {
+        id: probeProc
+        stdout: StdioCollector {
+            onStreamFinished: {
+                // a newer palette came in meanwhile: its own probe is on its way
+                if (_probeFor !== _probeKey)
+                    return;
+                if (!root.accentFromWallpaper) {
+                    _probeState = "idle";            // dropped: ask again should this palette matter later
+                    return;
+                }
+                for (const line of text.split("\n")) {
+                    const i = line.indexOf("\t");
+                    if (i <= 0)
+                        continue;
+                    try {
+                        // matugen 4 nests the value ("default": { color }), older ones don't
+                        const sc = JSON.parse(line.slice(i + 1)).colors.source_color.default;
+                        if (usable(oklchOfHex(typeof sc === "string" ? sc : sc.color))) {
+                            matugenRun(Number(line.slice(0, i)));   // the palette carries it: apply() follows
+                            return;
+                        }
+                    } catch (e) {}
+                }
+                // a grey wallpaper: the theme's own accent it is
+                _probeState = "none";
+                file.reload();
+            }
+        }
+        onExited: if (_probeAgain) {
+            _probeAgain = false;
+            accentProbe(_probeKey);
+        }
     }
 
     function hyprApplyNow(req) {
-        const want = req.want;
+        const was = _appliedFor;
+        _appliedFor = root.t ? selected : "prism";
+        if (was !== _appliedFor)
+            matugenRun(matugenIndex());
         const steps = [];
-        // reload first: whatever the previous theme set and this one doesn't is the config's again
-        steps.push("hyprctl reload");
+        if (req.reloadFirst) {
+            steps.push("hyprctl reload");
+            // the reload's re-parse is deferred: give it time to land before
+            // the theme values, or it overwrites them
+            steps.push("sleep 0.35");
+        }
         steps.push('hyprctl eval "$1"');
         if (req.blur)
             steps.push('hyprctl eval "$2"');
-        Quickshell.execDetached(["sh", "-c", steps.join("; "), "sh",
-            "hl.config(" + hyprLua(want) + ")",
-            'hl.config({ layerrule = { "blur, prism-dashboard" } })']);
+        const args = ["hl.config(" + hyprLua(req.want) + ")", 'hl.config({ layerrule = { "blur, prism-dashboard" } })'];
+        for (const e of req.evals)
+            args.push(e);
+        Quickshell.execDetached(["sh", "-c", steps.join("; "), "sh"].concat(args));
     }
 
     // a flat "a:b:c" -> value map becomes nested Lua: { a = { ["b.c"] = value } }
@@ -223,7 +359,7 @@ Singleton {
         return '"' + v.replace(/\\/g, "\\\\").replace(/"/g, '\\"') + '"';
     }
 
-    // live values of the whitelisted keys, to tell "already applied" from a
+    // live values of the requested keys, to tell "already applied" from a
     // real change (a scene reload must not reload Hyprland; a restarted
     // Hyprland with the theme still on must)
     Process {
@@ -250,11 +386,9 @@ Singleton {
                     return;
                 }
                 _hyprTries = 0;
-                // colours come back as packed ints, so only the plain values tell "applied"
-                const isCol = v => hyprNorm(v).startsWith("[[");
                 let stale = false;
                 for (const k in hyprWant.want)
-                    if (!isCol(hyprWant.want[k]) && hyprNorm(live[k] ?? "") !== hyprNorm(hyprWant.want[k]))
+                    if (!hyprSame(live[k] ?? "", hyprWant.want[k]))
                         stale = true;
                 if (stale || _hyprPending)
                     hyprApplyNow(hyprWant);
@@ -263,14 +397,34 @@ Singleton {
         }
     }
 
-    property var hyprWant: ({})
     Timer {
         id: hyprRetry
         interval: 1000
         onTriggered: hyprSnap.running = true
     }
 
+    // prism's borders follow the wallpaper: the palette cross-fades for a
+    // moment first, so apply what it settled on. A wallpaper-accent theme
+    // rebuilds its ladder as soon as the new palette lands.
+    Connections {
+        target: Theme
+        function onPalToChanged() {
+            if (!root.t)
+                prismPal.restart();                     // prism: palette borders
+        }
+        function onPalVersionChanged() {
+            if (root.accentFromWallpaper)
+                file.reload();                          // new dominant colour
+        }
+    }
+    Timer {
+        id: prismPal
+        interval: 1700
+        onTriggered: if (!root.t) root.hyprSync()
+    }
+
     property var files: []
+    property var layouts: ({})
     readonly property var names: ["prism"].concat(files)
 
     // the theme's colour for a token, else whatever the caller uses without one
@@ -304,7 +458,10 @@ Singleton {
 
     // ---- loading ------------------------------------------------------------
 
-    function apply(text) {
+    // `name` is the theme the text belongs to: bootSync reads it before the
+    // config (and so `selected`) is in
+    function apply(text, name) {
+        const self = name ?? selected;
         if (text === "") {
             root.t = null;
             return;
@@ -318,6 +475,11 @@ Singleton {
             root.t = null;
             return;
         }
+        // wallpaper accent: accent-1…5 keep the theme's own lightness steps and
+        // take the hue of the wallpaper's dominant colour — the one matugen wrote
+        // to the palette — and its vividness where it has more
+        if (j.accentFromWallpaper === true)
+            accentLadder(j, self);
         const tokens = {};
         for (const name in j.map) {
             const col = named(j.map[name], j.colors);
@@ -332,13 +494,20 @@ Singleton {
         }
         if (spectrum.length === 0 && tokens.primary !== undefined)
             spectrum.push(tokens.primary);
+        // keep the resolved accent ladder reachable for "token:<name>" values
+        // in the hyprland section (the window border etc.)
+        for (let i = 1; i <= 5; i++) {
+            const c = colorOf(j.colors["accent-" + i] ?? "", j.colors, 0);
+            if (c !== undefined)
+                tokens["accent-" + i] = c;
+        }
         const shape = j.shape ?? {};
-        // Hyprland decorations: only whitelisted keys, stringified values
+        // Hyprland decorations: every key passes, stringified
         const hyprland = {};
         for (const k in (j.hyprland ?? {}))
-            if (hyprKeys.includes(k))
-                hyprland[k] = String(j.hyprland[k]);
+            hyprland[k] = String(j.hyprland[k]);
         root.t = {
+            name: self,
             tokens: tokens,
             spectrum: spectrum,
             rounding: shape.rounding !== undefined ? Number(shape.rounding) : 1,
@@ -348,6 +517,7 @@ Singleton {
             alpha: shape.alpha !== undefined ? Number(shape.alpha) : 1,
             glow: shape.glow !== undefined ? Number(shape.glow) : 1,
             blur: shape.blur === true,
+            accentFromWallpaper: j.accentFromWallpaper === true,
             hyprland: hyprland,
             font: j.font ?? {},
             fonts: j.fonts ?? [],
@@ -358,16 +528,16 @@ Singleton {
 
     FileView {
         id: file
-        path: Config.loaded && root.wanted ? root.dir + "/" + root.selected + ".json" : ""
+        // the theme list tells a folder theme from a flat one; until it is in
+        // (bootSync has painted the theme already) nothing is read
+        path: Config.loaded && root.wanted && layouts[selected] !== undefined ? (isFolder ? dir + "/" + selected + "/" + themeFile : dir + "/" + selected + ".json") : ""
         watchChanges: true
         printErrors: false
         // back to the wallpaper palette: drop the file's tokens at once — an
         // emptied path makes FileView neither reload nor fail, so t would stick
         onPathChanged: if (path === "") {
             root.t = null;
-            // Hyprland's own decorations again: a reload drops what the theme set
-            _hyprLast = "";
-            hyprRestore();
+            hyprSync();                                 // prism's decorations again
         }
         onLoaded: root.apply(text())
         onLoadFailed: {
@@ -387,9 +557,28 @@ Singleton {
 
     Process {
         id: listProc
-        command: ["sh", "-c", "find \"$1\" -maxdepth 1 -type f -name '*.json' -exec basename {} .json \\; 2>/dev/null | sort", "ls", root.dir]
+        command: ["sh", "-c", "cd \"$1\" 2>/dev/null || exit 0; for d in */; do n=\"${d%/}\"; [ \"$n\" = prism ] && continue; if [ -f \"$d/theme.json\" ]; then echo \"dir:$n:theme.json\"; elif [ -f \"$d/$n.json\" ]; then echo \"dir:$n:$n.json\"; fi; done; for f in *.json; do [ -f \"$f\" ] && echo \"flat:${f%.json}\"; done", "ls", root.dir]
         stdout: StdioCollector {
-            onStreamFinished: root.files = text.split("\n").filter(s => s !== "")
+            onStreamFinished: {
+                const f = [];
+                const l = {};
+                for (const line of text.split("\n")) {
+                    const i = line.indexOf(":");
+                    if (i <= 0)
+                        continue;
+                    const kind = line.slice(0, i);
+                    const rest = line.slice(i + 1);
+                    const c2 = rest.indexOf(":");
+                    const n = c2 > 0 ? rest.slice(0, c2) : rest;
+                    if (n !== "") {
+                        f.push(n);
+                        l[n] = c2 > 0 ? kind + ":" + rest.slice(c2 + 1) : kind;
+                    }
+                }
+                f.sort();
+                root.files = f;
+                root.layouts = l;
+            }
         }
     }
 
@@ -416,10 +605,15 @@ Singleton {
         if (sel === "prism" || sel === "Dynamic" || !/^[\w.-]+$/.test(sel))
             return;
         try {
-            bootTheme.path = dir + "/" + sel + ".json";
+            // a folder theme: theme.json or <name>.json inside; a flat one: <name>.json
+            for (const f of [dir + "/" + sel + "/theme.json", dir + "/" + sel + "/" + sel + ".json", dir + "/" + sel + ".json"]) {
+                bootTheme.path = f;
+                if (bootTheme.text() !== "")
+                    break;
+            }
             const txt = bootTheme.text();
             if (txt)
-                apply(txt);
+                apply(txt, sel);
         } catch (e) {}
     }
 
@@ -437,10 +631,20 @@ Singleton {
         blockLoading: true
         printErrors: false
     }
+    // the palette matugen left behind: a wallpaper-accent theme reads its
+    // dominant colour from here before the palette reader lands
+    FileView {
+        id: bootPalette
+        path: Config.paths.matugenColors
+        preload: true
+        blockLoading: true
+        printErrors: false
+    }
 
     Component.onCompleted: {
         hyprbarsCheck();
         bootSync();
+        hyprSync();
         root.load();
     }
 
@@ -482,6 +686,84 @@ Singleton {
         return Qt.rgba(d(h.slice(0, 2)), d(h.slice(2, 4)), d(h.slice(4, 6)), h.length === 8 ? d(h.slice(6, 8)) : 1);
     }
 
+    // ---- wallpaper accent ---------------------------------------------------
+    // sRGB (0..1) -> OKLCH: [L, C, H°]
+    function oklchOf(r, g, b) {
+        const f = v => v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+        r = f(r); g = f(g); b = f(b);
+        const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+        const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+        const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+        const a = 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s;
+        const b2 = 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s;
+        return [0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s, Math.hypot(a, b2),
+                (Math.atan2(b2, a) * 180 / Math.PI + 360) % 360];
+    }
+    // "#rrggbb" -> OKLCH
+    function oklchOfHex(hex) {
+        const h = String(hex).replace("#", "");
+        return oklchOf(parseInt(h.slice(0, 2), 16) / 255, parseInt(h.slice(2, 4), 16) / 255, parseInt(h.slice(4, 6), 16) / 255);
+    }
+    // clearly a colour: matugen's most dominant one is often a grey (no chroma)
+    // or a near-black (no lightness), and neither says what the wallpaper is
+    function usable(lch) {
+        return lch !== undefined && lch[0] >= 0.3 && lch[1] >= 0.06;
+    }
+
+    // Re-hues the theme's accent ladder (accent-1…5) after the wallpaper's
+    // dominant colour — the one the palette holds. matugen's most dominant
+    // colour is often a near-black or a grey: when it doesn't qualify, the
+    // other ranked colours are asked for (once per wallpaper), and until one
+    // lands the theme keeps the accent it shows now.
+    function accentLadder(j, name) {
+        let s = Theme.palTo["source_color"];
+        let image = Theme.wallpaper;
+        if (s === undefined && !Config.loaded) {
+            // boot: the palette reader hasn't landed yet — take the file as it was left
+            const txt = bootPalette.text();
+            const mc = txt.match(/M\.source_color\s*=\s*"rgba\(([0-9a-fA-F]{6})/);
+            if (mc)
+                s = Theme.rgb(mc[1]);
+            const mi = txt.match(/M\.image\s*=\s*"([^"]*)"/);
+            if (mi)
+                image = mi[1];
+        }
+        if (s === undefined)
+            return;                                  // no palette: the theme's own ladder
+        const src = oklchOf(s.r, s.g, s.b);
+        const hex = Qt.rgba(s.r, s.g, s.b, 1).toString();
+        if (!usable(src)) {
+            const key = image + ":" + hex;
+            if (_probeKey !== key || _probeState === "idle") {
+                _probeKey = key;
+                _probeState = "running";
+                accentProbe(key);
+            }
+            if (_probeState === "none")
+                return;                              // a grey wallpaper: the theme's own ladder stands
+            // still asking: keep the accent this theme shows now, if it is on
+            const shown = root.t && root.t.name === selected ? root.t.tokens : null;
+            if (!shown)
+                return;
+            for (let i = 1; i <= 5; i++)
+                if (shown["accent-" + i] !== undefined && j.colors["accent-" + i] !== undefined)
+                    j.colors["accent-" + i] = shown["accent-" + i];
+            return;
+        }
+        console.log("[themes] " + name + ": accent from wallpaper " + hex);
+        _probeState = "idle";                         // this palette needs no probe
+        probeWatch.stop();
+        // at least as vivid as the theme's own accent, never louder than this
+        const vivid = Math.min(src[1], 0.22);
+        for (let i = 1; i <= 5; i++) {
+            const own = colorOf(j.colors["accent-" + i], j.colors, 0);
+            if (own === undefined)
+                continue;
+            const o = oklchOf(own.r, own.g, own.b);
+            j.colors["accent-" + i] = oklch(o[0], Math.max(o[1], vivid), src[2], own.a);
+        }
+    }
+
     // oklch -> sRGB. L 0..1, C, hue in degrees.
     function oklch(L, C, h, a) {
         const lin = c => {
@@ -515,12 +797,12 @@ Singleton {
     }
 
     // ---- fonts --------------------------------------------------------------
-    // fonts the theme ships with, paths relative to themes/
+    // fonts the theme ships with, paths relative to its own folder
     Repeater {
         model: root.active ? root.t.fonts : []
         FontLoader {
             required property string modelData
-            source: Qt.resolvedUrl(root.dir + "/" + modelData)
+            source: Qt.resolvedUrl(root.themeDir + "/" + modelData)
         }
     }
 }

@@ -13,12 +13,13 @@ Singleton {
     property var images: []
     property var videos: []
     property bool loaded: false
+    // the image file the last switch picked (distinct per wallpaper, unlike the
+    // .state copy whose path never changes)
+    property string current: ""
     property bool thumbing: false
 
     readonly property string thumbDir: Config.cacheDir + "/thumbs"
     readonly property string videoThumbDir: Config.cacheDir + "/vthumbs"
-    readonly property string current: Theme.wallpaper
-
     function thumb(path) {
         return "file://" + thumbDir + "/" + Utils.fileName(path) + ".jpg";
     }
@@ -62,16 +63,18 @@ Singleton {
     }
 
     function apply(path, x, y) {
+        current = path;
         if (isVideo(path))
             return applyVideo(path);
         const pos = x !== undefined ? ["--transition-type", "grow", "--transition-pos", Math.round(x) + "," + Math.round(y), "--invert-y"] : ["--transition-type", Config.wallpaper.transition];
-        Utils.sh("pkill -x mpvpaper; awww img \"$1\" " + pos.map(p => "'" + p + "'").join(" ") + " --transition-fps 144; matugen image \"$1\" -m \"$6\" " + schemeArg + "--source-color-index \"$5\"; [ -n \"$3\" ] && echo \"$2\" > \"$3\"; [ -n \"$4\" ] && mkdir -p \"$(dirname \"$4\")\" && cp -- \"$1\" \"$4\"", path, Utils.stem(path), Config.wallpaper.nameFile, Config.wallpaper.copyTo, Config.wallpaper.matugenIndex, Config.wallpaper.mode);
+        Utils.sh("pkill -x mpvpaper; awww img \"$1\" " + pos.map(p => "'" + p + "'").join(" ") + " --transition-fps 144; [ -n \"$7\" ] && matugen image \"$1\" -c \"$7\" -m \"$6\" " + schemeArg + "--source-color-index \"$5\"; [ -n \"$3\" ] && echo \"$2\" > \"$3\"; [ -n \"$4\" ] && mkdir -p \"$(dirname \"$4\")\" && cp -- \"$1\" \"$4\"", path, Utils.stem(path), Config.wallpaper.nameFile, Config.wallpaper.copyTo, Themes.matugenIndex(), Config.wallpaper.mode, Themes.matugenConfig);
     }
 
     function applyVideo(path) {
+        current = path;
         if (/\.gif$/i.test(path))
-            return Utils.sh("pkill -x mpvpaper; awww img \"$1\" --transition-type random; f=\"$2/live-frame.png\"; magick \"$1[0]\" \"$f\" && matugen image \"$f\" -m \"$4\" " + schemeArg + "--source-color-index \"$3\"", path, Config.cacheDir, Config.wallpaper.matugenIndex, Config.wallpaper.mode);
-        Utils.sh("pkill -x mpvpaper; (setsid -f mpvpaper -o 'no-audio --loop-playlist' ALL \"$1\" >/dev/null 2>&1); f=\"$2/live-frame.png\"; ffmpegthumbnailer -i \"$1\" -o \"$f\" -s 0 -t 15% && matugen image \"$f\" -m \"$4\" " + schemeArg + "--source-color-index \"$3\"", path, Config.cacheDir, Config.wallpaper.matugenIndex, Config.wallpaper.mode);
+            return Utils.sh("pkill -x mpvpaper; awww img \"$1\" --transition-type random; f=\"$2/live-frame.png\"; magick \"$1[0]\" \"$f\" && [ -n \"$5\" ] && matugen image \"$f\" -c \"$5\" -m \"$4\" " + schemeArg + "--source-color-index \"$3\"", path, Config.cacheDir, Themes.matugenIndex(), Config.wallpaper.mode, Themes.matugenConfig);
+        Utils.sh("pkill -x mpvpaper; (setsid -f mpvpaper -o 'no-audio --loop-playlist' ALL \"$1\" >/dev/null 2>&1); f=\"$2/live-frame.png\"; ffmpegthumbnailer -i \"$1\" -o \"$f\" -s 0 -t 15% && [ -n \"$5\" ] && matugen image \"$f\" -c \"$5\" -m \"$4\" " + schemeArg + "--source-color-index \"$3\"", path, Config.cacheDir, Themes.matugenIndex(), Config.wallpaper.mode, Themes.matugenConfig);
         Notifs.local("Live wallpaper", Utils.stem(path), "filmstrip");
     }
 
@@ -82,9 +85,10 @@ Singleton {
     readonly property bool light: Config.wallpaper.mode === "light"
     function setMode(mode) {
         Config.wallpaper.mode = mode;
-        // re-run matugen on the current wallpaper (or the live-wallpaper frame)
+        // re-run matugen on the current wallpaper (or the live-wallpaper frame),
+        // with the active theme's config like every other run
         const src = Theme.wallpaper !== "" ? Theme.wallpaper : Config.wallpaper.copyTo;
-        Utils.sh("matugen image \"$1\" -m \"$2\" " + schemeArg + "--source-color-index \"$3\"", src, mode, Config.wallpaper.matugenIndex);
+        Utils.sh("[ -f \"$4\" ] || exit 0; matugen image \"$1\" -c \"$4\" -m \"$2\" " + schemeArg + "--source-color-index \"$3\"", src, mode, Themes.matugenIndex(), Themes.matugenConfig);
         Osd.show("toggle", mode === "light" ? "weather_sunny" : "weather_night", mode === "light" ? "Light theme" : "Dark theme", -1);
     }
     function toggleMode() {
