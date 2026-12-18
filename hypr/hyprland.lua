@@ -106,7 +106,7 @@ hl.config({
     scrolling = {
         -- niri-style tape: a new column takes 2/3 of the screen, the neighbours
         -- peek from the edges by about half of their width
-        column_width = 0.667,
+        column_width = 0.8,
     },
 
     decoration = {
@@ -192,20 +192,6 @@ hl.window_rule({
 hl.window_rule({
     match = {title = "AnixApp — Просмотр"},
     float = true
-})
-
-hl.window_rule({
-    name  = "float-discord",
-    match = { class = "discord" },
-    float = true,
-    size = "1800 1000",
-})
-
-hl.window_rule({
-    name  = "float-AyuGram",
-    match = { class = "org.telegram.desktop" },
-    float = true,
-    size = "1800 1000",
 })
 
 hl.window_rule({
