@@ -119,7 +119,10 @@ Singleton {
         onTriggered: root.hyprbarsCheck()
     }
 
-    function hyprSync() {
+    // force: re-check even when the wanted state hasn't changed — for callers
+    // that know something outside rewrote the live values (game mode's restore),
+    // where the wanted-vs-live comparison below is the only reliable gate
+    function hyprSync(force) {
         let want = {};
         let evals = [];
         let reloadFirst = false;
@@ -169,7 +172,7 @@ Singleton {
         if (Object.keys(want).length === 0)
             return;
         const last = JSON.stringify([want, blur, reloadFirst, evals]);
-        if (last === _hyprLast && !_hyprPending)
+        if (!force && last === _hyprLast && !_hyprPending)
             return;
         _hyprLast = last;
         hyprWant = { want: want, blur: blur, evals: evals, reloadFirst: reloadFirst };
@@ -235,6 +238,166 @@ Singleton {
     }
     Process {
         id: matugenProc
+        onExited: if (root.themeMatugen || !root.t) {
+            gtkAccent();      // matugen's template just overwrote the variables block
+            iconsAccent();
+        }
+    }
+
+    // ---- GTK theming ---------------------------------------------------------
+    // A theme's matugen writes the whole GTK palette, but libadwaita 1.6+
+    // ignores the named colours — so the engine republishes them as CSS
+    // variables: every `@define-color window_bg_color …` becomes
+    // `--window-bg-color: …` in a `:root` block, and a theme whose accent
+    // follows the wallpaper gets its accent entries patched with the same
+    // ladder the shell shows first (prism needs no patch — its palette already
+    // carries the live wallpaper colours). A few 1.6+ variables the older
+    // templates don't carry get fallbacks, and themes whose rounding differs
+    // from the stock one rescale the GTK corner radii. GTK3's adw-gtk-theme
+    // reads the named colours and needs none of this.
+    //
+    // Every matugen run (theme switches, wallpaper switches, dark/light) rewrites
+    // the file from its template and wipes the block, so this repatches on every
+    // palette update — the values are cheap to rewrite wholesale.
+    function gtkAccent() {
+        if (root.t && !themeMatugen)
+            return;                       // a file theme without matugen owns nothing here
+        const g3 = Config.home + "/.config/gtk-3.0/colors.css";
+        const g4 = Config.home + "/.config/gtk-4.0/colors.css";
+        if (gtk3View.path === g3)
+            gtk3View.reload();
+        else
+            gtk3View.path = g3;
+        if (gtk4View.path === g4)
+            gtk4View.reload();
+        else
+            gtk4View.path = g4;
+    }
+
+    // every @define-color of the palette as a CSS variable; @references resolve
+    function gtkVars(txt) {        const map = {};
+        const re = /^@define-color ([\w-]+)\s+([^;]+);/gm;
+        let m;
+        while ((m = re.exec(String(txt))) !== null)
+            map[m[1]] = m[2].trim();
+        const resolve = v => {
+            for (let d = 0; d < 8 && v.startsWith("@"); d++) {
+                const next = map[v.slice(1)];
+                if (next === undefined)
+                    return undefined;
+                v = next;
+            }
+            return v.startsWith("@") ? undefined : v;
+        };
+        const lines = [];
+        for (const name in map) {
+            const v = resolve(map[name]);
+            if (v !== undefined)
+                lines.push("  --" + name.replace(/_/g, "-") + ": " + v + ";");
+        }
+        // newer variables the prism-era template predates
+        const fallbacks = [["headerbar_dim_shade_color", "shade_color"],
+                           ["sidebar_shade_color", "shade_color"],
+                           ["sidebar_border_color", "shade_color"],
+                           ["thumbnail_bg_color", "card_bg_color"]];
+        for (const fb of fallbacks)
+            if (map[fb[0]] === undefined && map[fb[1]] !== undefined)
+                lines.push("  --" + fb[0].replace(/_/g, "-") + ": " + resolve(map[fb[1]]) + ";");
+        return lines.join("\n");
+    }
+
+    // corner radii follow the theme (system24: square windows and controls)
+    function gtkShapeCss() {
+        const r = Themes.rounding;
+        if (r === 1 || !Themes.active)
+            return "";
+        const big = Math.round(12 * r);
+        const small = Math.round(6 * r);
+        return "/* >>> gtk shape >>> */\n"
+            + "window.csd, .card, popover, menu { border-radius: " + big + "px; }\n"
+            + "button, entry { border-radius: " + small + "px; }\n"
+            + "/* <<< gtk shape <<< */";
+    }
+
+    function gtkAccentText(txt, isGtk4) {
+        let s = String(txt);
+        if (themeMatugen && root.t) {
+            const p = hyprHex(t.tokens.primary).slice(0, 6);
+            const pc = hyprHex(t.tokens.primaryContainer).slice(0, 6);
+            s = s
+                .replace(/^@define-color accent_color .*$/m, "@define-color accent_color #" + p + ";")
+                .replace(/^@define-color accent_bg_color .*$/m, "@define-color accent_bg_color #" + pc + ";");
+        } else if (!root.t && Theme.palTo["primary"] !== undefined) {
+            // prism: the accents come straight from the palette (final values,
+            // not the cross-fade the live properties may be in the middle of)
+            s = s
+                .replace(/^@define-color accent_color .*$/m,
+                    "@define-color accent_color " + hyprHex(Theme.palTo["primary"]).slice(0, 6) + ";")
+                .replace(/^@define-color accent_bg_color .*$/m,
+                    "@define-color accent_bg_color " + hyprHex(Theme.palTo["primary_container"]).slice(0, 6) + ";");
+        }
+        if (!isGtk4)
+            return s;
+        s = s.replace(/\/\* >>> gtk shape >>> \*\/[\s\S]*?\/\* <<< gtk shape <<< \*\//g, "");
+        const block = ":root {\n" + gtkVars(s) + "\n}";
+        if (s.includes("--accent-bg-color:"))
+            s = s.replace(/:root \{[^}]*--accent-bg-color:[^}]*\}/, block);
+        else
+            s = s.replace(/\s*$/, "\n\n" + block + "\n");
+        const shape = gtkShapeCss();
+        if (shape !== "")
+            s = s.replace(/\s*$/, "\n" + shape + "\n");
+        return s;
+    }
+
+    FileView {
+        id: gtk3View
+        watchChanges: false
+        printErrors: false
+        onLoaded: if (!root.t || root.themeMatugen)
+            setText(root.gtkAccentText(text(), false))
+    }
+    FileView {
+        id: gtk4View
+        watchChanges: false
+        printErrors: false
+        onLoaded: if (!root.t || root.themeMatugen)
+            setText(root.gtkAccentText(text(), true))
+    }
+
+    // ---- icon accent ----------------------------------------------------------
+    // The file manager's folders follow the accent too: the user-local Papirus
+    // overlay (scripts/papirus-folders.sh) is re-pointed at the folder colour
+    // closest to the accent's hue — grey when the accent has almost none. The
+    // script no-ops when the colour already matches.
+    property string _iconsLast: ""
+    function iconsAccent() {
+        const c = themeMatugen && root.t ? t.tokens.primary
+                : !root.t ? Theme.palTo["primary"]
+                : t.tokens.primary;
+        if (c === undefined)
+            return;
+        const lch = oklchOf(c.r, c.g, c.b);
+        let name = "grey";
+        if (lch[1] >= 0.045) {
+            const h = lch[2];
+            name = h < 20 || h >= 340 ? "red"
+                 : h < 45 ? "orange"
+                 : h < 70 ? "yellow"
+                 : h < 95 ? "brown"
+                 : h < 145 ? "green"
+                 : h < 180 ? "teal"
+                 : h < 210 ? "cyan"
+                 : h < 245 ? "blue"
+                 : h < 270 ? "bluegrey"
+                 : h < 315 ? "violet"
+                 : "magenta";
+        }
+        if (name === _iconsLast)
+            return;
+        _iconsLast = name;
+        console.log("[icons] folder colour -> " + name);
+        Utils.sh(Config.shellDir + "/scripts/papirus-folders.sh \"$1\"", name);
     }
 
     // ---- wallpaper accent ---------------------------------------------------
@@ -422,7 +585,11 @@ Singleton {
         }
         function onPalVersionChanged() {
             if (root.accentFromWallpaper)
-                file.reload();                          // new dominant colour
+                file.reload();                          // new dominant colour → apply → gtkAccent
+            else {
+                gtkAccent();                            // the wallpaper matugen rewrote the GTK files
+                iconsAccent();
+            }
         }
     }
     Timer {
@@ -543,6 +710,8 @@ Singleton {
             metrics: j.metrics ?? {}
         };
         hyprSync();
+        gtkAccent();            // a theme with matugen: the GTK accent follows its own tokens
+        iconsAccent();          // and the file manager's folders follow every theme's accent
     }
 
     FileView {

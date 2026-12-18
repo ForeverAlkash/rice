@@ -60,3 +60,51 @@ window.csd,             /* gtk4? */
 window.csd decoration { /* gtk3 */
   box-shadow: none;
 }
+
+:root {
+  --accent-color: #b589d6;
+  --accent-bg-color: #875ca5;
+  --accent-fg-color: #eeeeee;
+  --destructive-color: #df7a9b;
+  --destructive-bg-color: #ac4c6e;
+  --destructive-fg-color: #eeeeee;
+  --success-color: #3bb693;
+  --success-bg-color: #262626;
+  --success-fg-color: #eeeeee;
+  --warning-color: #cbaa4b;
+  --warning-bg-color: #262626;
+  --warning-fg-color: #eeeeee;
+  --error-color: #df7a9b;
+  --error-bg-color: #ac4c6e;
+  --error-fg-color: #eeeeee;
+  --window-bg-color: #262626;
+  --window-fg-color: #eeeeee;
+  --view-bg-color: #262626;
+  --view-fg-color: #eeeeee;
+  --headerbar-bg-color: #262626;
+  --headerbar-fg-color: #eeeeee;
+  --headerbar-border-color: #262626;
+  --headerbar-backdrop-color: #262626;
+  --headerbar-shade-color: #262626;
+  --card-bg-color: #262626;
+  --card-fg-color: #eeeeee;
+  --card-shade-color: rgba(0, 0, 0, 0.07);
+  --dialog-bg-color: #262626;
+  --dialog-fg-color: #eeeeee;
+  --popover-bg-color: #262626;
+  --popover-fg-color: #eeeeee;
+  --shade-color: rgba(0, 0, 0, 0.36);
+  --scrollbar-outline-color: rgba(139, 145, 152, 0.5);
+  --sidebar-bg-color: #141414;
+  --secondary-sidebar-bg-color: #141414;
+  --sidebar-backdrop-color: #141414;
+  --secondary-sidebar-backdrop-color: #141414;
+  --headerbar-dim-shade-color: rgba(0, 0, 0, 0.36);
+  --sidebar-shade-color: rgba(0, 0, 0, 0.36);
+  --sidebar-border-color: rgba(0, 0, 0, 0.36);
+  --thumbnail-bg-color: #262626;
+}
+/* >>> gtk shape >>> */
+window.csd, .card, popover, menu { border-radius: 0px; }
+button, entry { border-radius: 0px; }
+/* <<< gtk shape <<< */

@@ -115,6 +115,13 @@ if [[ -f $IVCONF ]] && ! grep -q "^Theme=" "$IVCONF"; then
     sed -i '/^\[General\]$/a Theme=HEXARRAY:4461726b' "$IVCONF"
     ok "image viewer: dark theme"
 fi
+
+# icon theme in gsettings: GTK3 reads this source in preference to
+# gtk-3.0/settings.ini, and its stock value (Adwaita) would hide Papirus
+if command -v gsettings >/dev/null && [[ $(gsettings get org.gnome.desktop.interface icon-theme 2>/dev/null) != "'Papirus-Dark'" ]]; then
+    gsettings set org.gnome.desktop.interface icon-theme "Papirus-Dark"
+    ok "icon theme -> Papirus-Dark (gsettings)"
+fi
 command -v firefox >/dev/null || warn "config.json uses firefox as the browser; change apps.browser if you use another"
 
 # ------------------------------------------------------------- ai launcher --

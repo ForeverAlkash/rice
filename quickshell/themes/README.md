@@ -137,6 +137,25 @@ Such a theme needs a `matugen/` folder whose palette template writes
 `prism theme install <url>` downloads carries no matugen folder and keeps the
 theme's own accent.
 
+The GTK apps are styled by the theme too. The theme's matugen writes the whole
+GTK palette, but libadwaita 1.6+ ignores those named colours — so after every
+matugen run the engine republishes the palette as CSS variables (every
+`@define-color window_bg_color …` becomes `--window-bg-color: …` in a `:root`
+block, plus fallbacks for the newer variables and the accent entries patched
+with the wallpaper ladder where one is active). GTK3's adw-gtk-theme reads the
+named colours directly and needs no help. A theme whose `shape.rounding`
+differs from the stock one rescales the GTK corner radii as well — system24's
+GTK apps come out square, flat and grey like the shell.
+
+The folder icons follow the accent: the engine re-points a user-local
+Papirus-Dark overlay (`scripts/papirus-folders.sh`) at the folder colour
+closest to the accent's hue — violet for system24, wallpaper-coloured when a
+wallpaper accent is on, grey for a near-grey accent. The file manager picks
+the change up the next time it opens. For the GTK3/GTK4 split to hold, the
+icon theme also has to be set in gsettings (`org.gnome.desktop.interface
+icon-theme`): GTK3 reads that source in preference to
+`gtk-3.0/settings.ini` — install.sh seeds it.
+
 The user keeps the last word: dashboard → Settings shows a **Matugen** switch
 under the theme row while such a theme is on, and `prism matugen set false`
 (also `set true`, `toggle`) does the same from a keybind or a script. Off, the
