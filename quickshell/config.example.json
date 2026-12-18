@@ -8,6 +8,7 @@
     "user": {
         "theme": "prism",
         "matugen": true,
+        "autoGameMode": true,
         "avatar": "/home/<you>/.config/quickshell/MyAvatar/lilith.jpeg"
     },
     "ai": {

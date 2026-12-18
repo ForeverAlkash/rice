@@ -61,10 +61,46 @@ Singleton {
             // quickshell's pid so it lives as long as the shell does
             Quickshell.execDetached(["sh", "-c", "busctl call --user com.feralinteractive.GameMode /com/feralinteractive/GameMode com.feralinteractive.GameMode RegisterGame i \"$1\"", "g", String(Quickshell.pid)]);
         } else {
-            Quickshell.execDetached(["hyprctl", "reload"]);
+            // restore what ON stripped without a hyprctl reload: a reload
+            // reverts the active theme's decorations and unloads plugins. The
+            // plain values go back here, the theme's own hyprland keys (rounding,
+            // borders, dim, shadow, bars) come back through hyprSync()
+            Hypr.evalLua("hl.config({ animations = { enabled = true }, decoration = { blur = { enabled = true } }, general = { gaps_in = 6, gaps_out = 12 }, render = { direct_scanout = false } })");
+            // force: game mode's own evals rewrote the live values while the
+            // wanted state stayed the same — the same-value guard would skip
+            Themes.hyprSync(true);
             Quickshell.execDetached(["sh", "-c", "busctl call --user com.feralinteractive.GameMode /com/feralinteractive/GameMode com.feralinteractive.GameMode UnregisterGame i \"$1\"", "g", String(Quickshell.pid)]);
         }
         Osd.show("toggle", "gamepad_variant", gameMode ? "Game mode on" : "Game mode off", -1);
+    }
+
+    // auto game mode: a fullscreen app (game, video) turns game mode and
+    // notifications off by itself, leaving fullscreen restores both — but only
+    // the parts this feature turned on: what was already on stays on
+    property bool _autoGame: false
+    property bool _autoDnd: false
+    Connections {
+        target: Hypr
+        function onActiveFullscreenChanged() {
+            console.log("[autogame] fs=" + Hypr.activeFullscreen + " gm=" + root.gameMode + " autoG=" + root._autoGame + " autoD=" + root._autoDnd);
+            if (Config.loaded && Config.user.autoGameMode === false)
+                return;
+            if (Hypr.activeFullscreen && !root.gameMode) {
+                _autoGame = true;
+                if (!Notifs.dnd) {
+                    _autoDnd = true;
+                    Notifs.dnd = true;
+                }
+                toggleGameMode();
+            } else if (!Hypr.activeFullscreen && (_autoGame || _autoDnd)) {
+                if (_autoGame)
+                    toggleGameMode();
+                if (_autoDnd)
+                    Notifs.dnd = false;
+                _autoGame = false;
+                _autoDnd = false;
+            }
+        }
     }
 
     // ---- warm screen (hyprsunset); state persisted in Config and resynced

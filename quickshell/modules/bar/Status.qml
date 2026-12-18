@@ -13,6 +13,20 @@ RowLayout {
 
     spacing: 4
 
+    // battery % of connected Bluetooth devices (headsets, controllers),
+    // matched against Power's tracked peripherals by name so a USB mouse
+    // with a battery never lands on the Bluetooth badge
+    readonly property string btBatt: {
+        const names = BT.connected.map(d => String(d.name ?? "").toLowerCase()).filter(n => n !== "");
+        if (names.length === 0)
+            return "";
+        const percs = Power.peripherals.filter(d => {
+            const m = String(d.model ?? d.name ?? "").toLowerCase();
+            return names.some(n => m.includes(n) || n.includes(m));
+        }).map(d => Math.round(d.percentage * 100));   // quickshell: 0..1, not 0..100
+        return percs.length === 0 ? "" : percs.join("/") + "%";
+    }
+
     // ---- transient indicators (only while active) ----
     Repeater {
         model: [
@@ -143,6 +157,7 @@ RowLayout {
     }
 
     IconBtn {
+        id: btPill
         visible: BT.available
         icon: BT.icon
         size: 30
@@ -150,6 +165,17 @@ RowLayout {
         iconColor: BT.connected.length > 0 ? Theme.accent(6) : BT.enabled ? Theme.fg : Theme.fgDim
         tooltip: "Bluetooth · " + BT.summary
         onClicked: mouse => mouse.button === Qt.RightButton ? BT.toggle() : Panels.openDashboard("Network")
+    }
+    // battery % of connected Bluetooth devices (headsets, controllers),
+    // matched against Power's tracked peripherals by name so a USB mouse
+    // with a battery never lands here
+    Txt {
+        Layout.alignment: Qt.AlignVCenter
+        visible: btPill.visible && btBatt !== ""
+        text: btBatt
+        font.pixelSize: 11
+        font.family: Theme.mono
+        color: Theme.fgDim
     }
 
     IconBtn {

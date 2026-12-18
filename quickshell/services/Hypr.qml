@@ -27,6 +27,8 @@ Singleton {
     readonly property var activeWayland: ToplevelManager.activeToplevel
     readonly property string activeTitle: String(activeWindow?.title || activeWayland?.title || "")
     readonly property string activeClass: String(classOf(activeWindow) || activeWayland?.appId || "")
+    // the active window is fullscreen (games, videos) — drives auto game mode
+    readonly property bool activeFullscreen: (activeWindow?.fullscreen ?? activeWayland?.fullscreen ?? false) === true
 
     function dispatch(lua) {
         Hyprland.dispatch(lua);

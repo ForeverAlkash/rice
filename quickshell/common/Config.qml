@@ -60,6 +60,8 @@ Singleton {
                 // a theme that carries matugen: its accent follows the wallpaper
                 // while this is on; off = the theme's own accent
                 property bool matugen: true
+                // fullscreen apps turn on game mode and mute notifications
+                property bool autoGameMode: true
             }
 
             property JsonObject apps: JsonObject {

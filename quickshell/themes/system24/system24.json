@@ -24,6 +24,8 @@
         "general:col.active_border": "token:accent-2",
         "general:col.inactive_border": "rgba(2e2e2eff)",
         "decoration:shadow:enabled": false,
+        "decoration:dim_inactive": true,
+        "decoration:dim_strength": 0.3,
         "plugin:hyprbars:enabled": true,
         "plugin:hyprbars:bar_height": 22,
         "plugin:hyprbars:bar_color": "rgba(1e1e1eff)",

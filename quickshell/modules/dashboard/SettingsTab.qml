@@ -321,6 +321,13 @@ Item {
                         onToggled: v => Themes.setMatugen(v)
                     }
                     SettingRow {
+                        icon: "gamepad_variant"
+                        title: "Auto game mode"
+                        sub: "A fullscreen app enables game mode and mutes notifications"
+                        checked: Config.user.autoGameMode
+                        onToggled: v => Config.user.autoGameMode = v
+                    }
+                    SettingRow {
                         icon: "motion_play"
                         title: "Ambient motion"
                         sub: "Flowing borders, aurora, plasma orb (≈30 fps)"
