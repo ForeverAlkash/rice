@@ -95,12 +95,18 @@ hl.config({
         gaps_out         = 12,
         border_size      = 2,
         resize_on_border = true,
-        layout           = "dwindle",
+        layout           = "scrolling",
 
         col = {
             active_border   = { colors = { c.primary, c.tertiary }, angle = 45 },
             inactive_border = { colors = { c.surface, c.outline }, angle = 45 },
         },
+    },
+
+    scrolling = {
+        -- niri-style tape: a new column takes 2/3 of the screen, the neighbours
+        -- peek from the edges by about half of their width
+        column_width = 0.667,
     },
 
     decoration = {
@@ -248,6 +254,11 @@ hl.bind(mainMod .. " + SHIFT + left",  hl.dsp.window.move({ direction = "l" }))
 hl.bind(mainMod .. " + SHIFT + right", hl.dsp.window.move({ direction = "r" }))
 hl.bind(mainMod .. " + SHIFT + up",    hl.dsp.window.move({ direction = "u" }))
 hl.bind(mainMod .. " + SHIFT + down",  hl.dsp.window.move({ direction = "d" }))
+
+-- scrolling layout: cycle the focused column through the preset widths
+-- (0.333 / 0.5 / 0.667 / full)
+hl.bind(mainMod .. " + CTRL + left",  hl.dsp.layout("colresize -conf"))
+hl.bind(mainMod .. " + CTRL + right", hl.dsp.layout("colresize +conf"))
 
 hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(),   { mouse = true })
 hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
