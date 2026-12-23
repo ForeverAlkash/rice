@@ -5,32 +5,32 @@
  *                              
  */
 
-@define-color accent_color #a983ff;
-@define-color accent_bg_color #8146e0;
-@define-color accent_fg_color #eeeeee;
-@define-color destructive_color #df7a9b;
-@define-color destructive_bg_color #ac4c6e;
-@define-color destructive_fg_color #eeeeee;
-@define-color success_color #3bb693;
-@define-color success_bg_color #262626;
-@define-color success_fg_color #eeeeee;
-@define-color warning_color #cbaa4b;
-@define-color warning_bg_color #262626;
-@define-color warning_fg_color #eeeeee;
-@define-color error_color #df7a9b;
-@define-color error_bg_color #ac4c6e;
-@define-color error_fg_color #eeeeee;
-@define-color window_bg_color #262626;
-@define-color window_fg_color #eeeeee;
-@define-color view_bg_color #262626;
-@define-color view_fg_color #eeeeee;
+@define-color accent_color d6baff;
+@define-color accent_bg_color 6b18cb;
+@define-color accent_fg_color #f8edff;
+@define-color destructive_color #ffb4ab;
+@define-color destructive_bg_color #93000a;
+@define-color destructive_fg_color #ffdad6;
+@define-color success_color #d6baff;
+@define-color success_bg_color #553781;
+@define-color success_fg_color #ebd9ff;
+@define-color warning_color #ffade2;
+@define-color warning_bg_color #97007d;
+@define-color warning_fg_color #ffebf4;
+@define-color error_color #ffb4ab;
+@define-color error_bg_color #93000a;
+@define-color error_fg_color #ffdad6;
+@define-color window_bg_color #16121b;
+@define-color window_fg_color #e8dfed;
+@define-color view_bg_color #16121b;
+@define-color view_fg_color #e8dfed;
 @define-color headerbar_bg_color @window_bg_color;
 @define-color headerbar_fg_color @window_fg_color;
 @define-color headerbar_border_color @window_bg_color;
 @define-color headerbar_backdrop_color @window_bg_color;
 @define-color headerbar_shade_color @window_bg_color;
-@define-color card_bg_color #262626;
-@define-color card_fg_color #eeeeee;
+@define-color card_bg_color #2d2832;
+@define-color card_fg_color #e8dfed;
 @define-color card_shade_color rgba(0, 0, 0, 0.07);
 @define-color dialog_bg_color @card_bg_color;
 @define-color dialog_fg_color @card_fg_color;
@@ -38,7 +38,7 @@
 @define-color popover_fg_color @card_fg_color;
 @define-color shade_color rgba(0, 0, 0, 0.36);
 @define-color scrollbar_outline_color rgba(139, 145, 152, 0.5);
-@define-color sidebar_bg_color #141414;
+@define-color sidebar_bg_color #1e1a23;
 @define-color secondary_sidebar_bg_color @sidebar_bg_color;
 @define-color sidebar_backdrop_color @sidebar_bg_color;
 @define-color secondary_sidebar_backdrop_color @sidebar_bg_color;
@@ -62,49 +62,45 @@ window.csd decoration { /* gtk3 */
 }
 
 :root {
-  --accent-color: #a983ff;
-  --accent-bg-color: #8146e0;
-  --accent-fg-color: #eeeeee;
-  --destructive-color: #df7a9b;
-  --destructive-bg-color: #ac4c6e;
-  --destructive-fg-color: #eeeeee;
-  --success-color: #3bb693;
-  --success-bg-color: #262626;
-  --success-fg-color: #eeeeee;
-  --warning-color: #cbaa4b;
-  --warning-bg-color: #262626;
-  --warning-fg-color: #eeeeee;
-  --error-color: #df7a9b;
-  --error-bg-color: #ac4c6e;
-  --error-fg-color: #eeeeee;
-  --window-bg-color: #262626;
-  --window-fg-color: #eeeeee;
-  --view-bg-color: #262626;
-  --view-fg-color: #eeeeee;
-  --headerbar-bg-color: #262626;
-  --headerbar-fg-color: #eeeeee;
-  --headerbar-border-color: #262626;
-  --headerbar-backdrop-color: #262626;
-  --headerbar-shade-color: #262626;
-  --card-bg-color: #262626;
-  --card-fg-color: #eeeeee;
+  --accent-color: d6baff;
+  --accent-bg-color: 6b18cb;
+  --accent-fg-color: #f8edff;
+  --destructive-color: #ffb4ab;
+  --destructive-bg-color: #93000a;
+  --destructive-fg-color: #ffdad6;
+  --success-color: #d6baff;
+  --success-bg-color: #553781;
+  --success-fg-color: #ebd9ff;
+  --warning-color: #ffade2;
+  --warning-bg-color: #97007d;
+  --warning-fg-color: #ffebf4;
+  --error-color: #ffb4ab;
+  --error-bg-color: #93000a;
+  --error-fg-color: #ffdad6;
+  --window-bg-color: #16121b;
+  --window-fg-color: #e8dfed;
+  --view-bg-color: #16121b;
+  --view-fg-color: #e8dfed;
+  --headerbar-bg-color: #16121b;
+  --headerbar-fg-color: #e8dfed;
+  --headerbar-border-color: #16121b;
+  --headerbar-backdrop-color: #16121b;
+  --headerbar-shade-color: #16121b;
+  --card-bg-color: #2d2832;
+  --card-fg-color: #e8dfed;
   --card-shade-color: rgba(0, 0, 0, 0.07);
-  --dialog-bg-color: #262626;
-  --dialog-fg-color: #eeeeee;
-  --popover-bg-color: #262626;
-  --popover-fg-color: #eeeeee;
+  --dialog-bg-color: #2d2832;
+  --dialog-fg-color: #e8dfed;
+  --popover-bg-color: #2d2832;
+  --popover-fg-color: #e8dfed;
   --shade-color: rgba(0, 0, 0, 0.36);
   --scrollbar-outline-color: rgba(139, 145, 152, 0.5);
-  --sidebar-bg-color: #141414;
-  --secondary-sidebar-bg-color: #141414;
-  --sidebar-backdrop-color: #141414;
-  --secondary-sidebar-backdrop-color: #141414;
+  --sidebar-bg-color: #1e1a23;
+  --secondary-sidebar-bg-color: #1e1a23;
+  --sidebar-backdrop-color: #1e1a23;
+  --secondary-sidebar-backdrop-color: #1e1a23;
   --headerbar-dim-shade-color: rgba(0, 0, 0, 0.36);
   --sidebar-shade-color: rgba(0, 0, 0, 0.36);
   --sidebar-border-color: rgba(0, 0, 0, 0.36);
-  --thumbnail-bg-color: #262626;
+  --thumbnail-bg-color: #2d2832;
 }
-/* >>> gtk shape >>> */
-window.csd, .card, popover, menu { border-radius: 0px; }
-button, entry { border-radius: 0px; }
-/* <<< gtk shape <<< */
