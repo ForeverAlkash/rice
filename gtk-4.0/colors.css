@@ -5,8 +5,8 @@
  *                              
  */
 
-@define-color accent_color #b589d6;
-@define-color accent_bg_color #875ca5;
+@define-color accent_color #a983ff;
+@define-color accent_bg_color #8146e0;
 @define-color accent_fg_color #eeeeee;
 @define-color destructive_color #df7a9b;
 @define-color destructive_bg_color #ac4c6e;
@@ -62,8 +62,8 @@ window.csd decoration { /* gtk3 */
 }
 
 :root {
-  --accent-color: #b589d6;
-  --accent-bg-color: #875ca5;
+  --accent-color: #a983ff;
+  --accent-bg-color: #8146e0;
   --accent-fg-color: #eeeeee;
   --destructive-color: #df7a9b;
   --destructive-bg-color: #ac4c6e;

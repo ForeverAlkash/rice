@@ -241,6 +241,7 @@ Singleton {
         onExited: if (root.themeMatugen || !root.t) {
             gtkAccent();      // matugen's template just overwrote the variables block
             iconsAccent();
+            appsSync();
         }
     }
 
@@ -363,6 +364,137 @@ Singleton {
         printErrors: false
         onLoaded: if (!root.t || root.themeMatugen)
             setText(root.gtkAccentText(text(), true))
+    }
+
+    // ---- Spotify and Discord accents -----------------------------------------
+    // The media apps take the theme's accent too. Spotify: a "rice" spicetify
+    // theme generated from the tokens (neutrals included, so it follows any
+    // theme) — `spicetify apply` restarts Spotify, so it only runs when the
+    // generated scheme really changed. Discord: the accent lines of the
+    // installed BetterDiscord theme are patched in place; BetterDiscord
+    // hot-reloads its themes folder. Prism falls back to its own palette.
+    property string _appsSig: ""
+    property color _appsA2: "transparent"
+    property color _appsA5: "transparent"
+    function appsAccent(n) {
+        if (themeMatugen && root.t)
+            return t.tokens["accent-" + n] ?? (n <= 3 ? t.tokens.primary : t.tokens.primaryContainer);
+        if (!root.t && Theme.palTo["primary"] !== undefined)
+            return n <= 3 ? Theme.palTo["primary"] : Theme.palTo["primary_container"];
+        if (root.t)
+            return t.tokens["accent-" + n] ?? (n <= 3 ? t.tokens.primary : t.tokens.primaryContainer);
+        return undefined;
+    }
+    function appsSync() {
+        const a2 = appsAccent(2);
+        const a5 = appsAccent(5);
+        if (a2 === undefined || a5 === undefined)
+            return;
+        _appsA2 = a2;
+        _appsA5 = a5;
+        const sig = (root.t ? root.t.name : "prism") + hyprHex(a2) + hyprHex(a5);
+        if (sig === _appsSig)
+            return;
+        _appsSig = sig;
+        const bd = Config.home + "/.config/BetterDiscord/themes/system24.theme.css";
+        if (bdView.path === bd)
+            bdView.reload();
+        else
+            bdView.path = bd;
+        const sp = Config.home + "/.config/spicetify/Themes/system24/color.ini";
+        if (spSrcView.path === sp)
+            spSrcView.reload();
+        else
+            spSrcView.path = sp;
+    }
+
+    // a hex the way spicetify's color.ini spells it: no "#"
+    function iniHex(col) {
+        return hyprHex(col).slice(0, 6);
+    }
+    // one color.ini row of the spicetify theme: [key, ladder accent index] —
+    // only the accent fields get swapped for the theme's ladder, everything
+    // else stays the author's
+    property var _spRows: [
+        ["button", 4],
+        ["button-active", 2],
+        ["notification", 4],
+        ["border-hover", 2]
+    ]
+    function spPatchedIni(source) {
+        let out = [];
+        let section = "";
+        for (const line of String(source).split("\n")) {
+            const sec = line.match(/^\[(.+)]/);
+            if (sec) {
+                section = sec[1].toLowerCase();
+                out.push(line);
+                continue;
+            }
+            const kv = line.match(/^([\w-]+)\s*=\s*(.+)$/);
+            if (section === "system24" && kv) {
+                let hit = null;
+                for (const r of _spRows)
+                    if (r[0] === kv[1])
+                        hit = r;
+                if (hit) {
+                    const c = appsAccent(hit[1]);
+                    console.log("[sp] " + kv[1] + " -> " + (c !== undefined ? hyprHex(c).slice(0, 6) : "UNDEFINED"));
+                    out.push(kv[1] + " = " + (c !== undefined ? iniHex(c) : kv[2]));
+                    continue;
+                }
+            }
+            out.push(line);
+        }
+        return out.join("\n");
+    }
+
+    function bdText(txt) {
+        return String(txt).replace(/^    --accent-[1-5]: .*$/gm, line => {
+            const n = Number(line.match(/--accent-([1-5])/)[1]);
+            return "    --accent-" + n + ": #" + hyprHex(appsAccent(n)).slice(0, 6) + "; /* rice accent */";
+        });
+    }
+
+    FileView {
+        id: bdView
+        watchChanges: false
+        printErrors: false
+        onLoaded: {
+            const patched = root.bdText(text());
+            if (patched !== text())
+                // atomic replace through ~/.cache: swapping the inode directly
+                // made BetterDiscord drop the theme, a non-atomic write could be
+                // read half-written and fail to compile — same end result
+                Utils.sh("mkdir -p ~/.cache/rice; printf '%s' \"$1\" > ~/.cache/rice/bd.css.tmp && mv ~/.cache/rice/bd.css.tmp \"$2\"", patched, bdView.path);
+        }
+    }
+    // the installed spicetify theme's own color.ini (OkilSaber's system24):
+    // only the accent fields get swapped for the theme's ladder — everything
+    // else stays the author's — and `spicetify apply` restarts Spotify only
+    // when the patch actually changed
+    property string _spIniLast: ""
+    function spWrite(source) {
+        const content = spPatchedIni(source);
+        if (content === _spIniLast || content === source)
+            return;
+        _spIniLast = content;
+        // write lands immediately; the apply — which restarts Spotify — is
+        // debounced so rapid wallpaper switching runs it once, with the final
+        // scheme, and only when Spotify is already open (it never gets launched)
+        Utils.sh("printf '%s' \"$1\" > \"$2\"", content, Config.home + "/.config/spicetify/Themes/system24/color.ini");
+        spApplyTimer.restart();
+    }
+    Timer {
+        id: spApplyTimer
+        interval: 5000
+        onTriggered: Utils.sh("pgrep -x spotify >/dev/null 2>&1 && { sleep 1; spicetify apply >/dev/null 2>&1; }")
+    }
+    FileView {
+        id: spSrcView
+        watchChanges: false
+        printErrors: false
+        onLoaded: root.spWrite(text())
     }
 
     // ---- icon accent ----------------------------------------------------------
@@ -589,7 +721,20 @@ Singleton {
             else {
                 gtkAccent();                            // the wallpaper matugen rewrote the GTK files
                 iconsAccent();
+                // no appsSync here: a wallpaper switch must not touch Spotify
+                // or Discord (spicetify apply would launch Spotify, and rewriting
+                // the BetterDiscord theme on every switch got it disabled)
             }
+        }
+    }
+
+    // Hyprland re-reads its config on every hyprland.lua change (or a manual
+    // `hyprctl reload`), and the re-read reverts the theme's decorations to the
+    // static config values — re-apply after every reload
+    Connections {
+        target: Hypr
+        function onConfigReloadsChanged() {
+            hyprSync(true);
         }
     }
     Timer {
@@ -712,6 +857,7 @@ Singleton {
         hyprSync();
         gtkAccent();            // a theme with matugen: the GTK accent follows its own tokens
         iconsAccent();          // and the file manager's folders follow every theme's accent
+        appsSync();             // Spotify and Discord follow the accent too
     }
 
     FileView {

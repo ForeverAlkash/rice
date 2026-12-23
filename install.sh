@@ -124,6 +124,51 @@ if command -v gsettings >/dev/null && [[ $(gsettings get org.gnome.desktop.inter
 fi
 command -v firefox >/dev/null || warn "config.json uses firefox as the browser; change apps.browser if you use another"
 
+# ------------------------------------------------- media apps theming (opt) --
+# Spotify and Discord take the shell's accent: spicetify with the system24
+# theme (the shell engine recolours its accent fields on theme/wallpaper
+# changes) and BetterDiscord with refact0r's system24 theme (the engine patches
+# its accent variables). Both blocks are skipped when the app is missing.
+if command -v spotify >/dev/null 2>&1 || [[ -d /opt/spotify ]]; then
+    if ! command -v spicetify >/dev/null 2>&1; then
+        curl -fsSL https://raw.githubusercontent.com/spicetify/cli/master/install.sh | sh
+    fi
+    SPT="$CFG/spicetify/Themes/system24"
+    mkdir -p "$SPT"
+    base=https://raw.githubusercontent.com/OkilSaber/system24-spicetify/main
+    for f in color.ini user.css theme.js manifest.json; do
+        curl -fsSL --max-time 60 "$base/$f" -o "$SPT/$f"
+    done
+    if [[ -f $CFG/spicetify/config-xpui.ini ]]; then
+        sed -i 's/^current_theme.*/current_theme          = system24/' "$CFG/spicetify/config-xpui.ini"
+        sed -i 's/^color_scheme.*/color_scheme           =/' "$CFG/spicetify/config-xpui.ini"
+    fi
+    spicetify backup >/dev/null 2>&1
+    spicetify apply >/dev/null 2>&1
+    ok "spicetify: system24 theme (accent follows the shell)"
+else
+    warn "spotify not found — spicetify theming skipped"
+fi
+
+if [[ -d $CFG/discord ]]; then
+    if [[ ! -f $CFG/BetterDiscord/data/betterdiscord.asar ]]; then
+        appdir=$(find "$CFG/discord" -maxdepth 1 -type d -name "app-*" 2>/dev/null | sort -V | tail -1)
+        coreapp=$(find "$appdir/modules" -type d -path "*discord_desktop_core*/core/app" 2>/dev/null | head -1)
+        if [[ -n $coreapp && -f $coreapp/index.js ]] && ! grep -q betterdiscord "$coreapp/index.js"; then
+            mkdir -p "$CFG/BetterDiscord/data" "$CFG/BetterDiscord/themes"
+            curl -fsSL --max-time 120 -o "$CFG/BetterDiscord/data/betterdiscord.asar" \
+                https://github.com/BetterDiscord/BetterDiscord/releases/latest/download/betterdiscord.asar
+            printf 'require("%s/data/betterdiscord.asar/main.js");\n' "$CFG/BetterDiscord" >> "$coreapp/index.js"
+            curl -fsSL --max-time 60 -o "$CFG/BetterDiscord/themes/system24.theme.css" \
+                https://raw.githubusercontent.com/refact0r/system24/master/theme/system24.theme.css
+            ok "BetterDiscord injected (system24 theme, accents follow the shell)"
+        else
+            warn "BetterDiscord: could not locate the Discord core app to inject"
+        fi
+    fi
+fi
+command -v firefox >/dev/null || warn "config.json uses firefox as the browser; change apps.browser if you use another"
+
 # ------------------------------------------------------------- ai launcher --
 # the launcher's `q <question>` goes to a local ollama — optional, nothing is
 # forced; tell the user what to do if they want it

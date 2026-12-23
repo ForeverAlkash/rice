@@ -212,6 +212,18 @@ Singleton {
         }
     }
 
+    // Hyprland re-reads its config whenever hyprland.lua changes — the theme's
+    // decorations revert to the static config values, so the theme engine
+    // counts reloads and re-applies after every one of them
+    property int configReloads: 0
+    Connections {
+        target: Hyprland
+        function onRawEvent(event) {
+            if (event.name === "configreloaded")
+                root.configReloads++;
+        }
+    }
+
     // workspace switch flash in the island
     property int lastWs: -1
     onActiveIdChanged: {
