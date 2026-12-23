@@ -178,21 +178,21 @@ hl.window_rule({
     float = true,
 })
 
-hl.window_rule({
-    name = "float steam",
-    match = {class = "steam", title ~= "Steam"},
-    float = true
-})
+-- hl.window_rule({
+--     name = "float steam",
+--     match = {class = "steam", title ~= "Steam"},
+--     float = true
+-- })
 
-hl.window_rule({
-    name  = "kitty",
-    match = { class = "kitty" },
-})
+-- hl.window_rule({
+--     name  = "kitty",
+--     match = { class = "kitty" },
+-- })
 
-hl.window_rule({
-    match = {title = "AnixApp — Просмотр"},
-    float = true
-})
+-- hl.window_rule({
+--     match = {title = "AnixApp — Просмотр"},
+--     float = true
+-- })
 
 hl.window_rule({
     name    = "picture-in-picture",
