@@ -1,10 +1,10 @@
 # rice
 
-![shell](https://img.shields.io/badge/shell-Quickshell_0.3-7c5cd6) ![wm](https://img.shields.io/badge/wm-Hyprland_0.55%2B-1793d1) ![themes](https://img.shields.io/badge/themes-4_looks-cba6f7) ![os](https://img.shields.io/badge/os-Arch_·_NixOS-de3d5f) ![installer](https://img.shields.io/badge/installer-multi--distro-40a02b) ![built by](https://img.shields.io/badge/built_by-ZCode-94e2d5)
+![shell](https://img.shields.io/badge/shell-Quickshell_0.3-7c5cd6) ![wm](https://img.shields.io/badge/wm-Hyprland_0.55%2B-1793d1) ![themes](https://img.shields.io/badge/themes-5_looks-cba6f7) ![os](https://img.shields.io/badge/os-Arch_·_NixOS-de3d5f) ![installer](https://img.shields.io/badge/installer-multi--distro-40a02b) ![built by](https://img.shields.io/badge/built_by-ZCode-94e2d5)
 
 The plan was the usual: grab [Prism](https://github.com/Jack02134x/prism-shell) — a Hyprland + Quickshell shell for Arch — tweak it to taste and call it a day. The tweaks kept coming until it was easier to call it a fork. Prism's skeleton stays — bar with islands, drawers, launcher, lock screen — but it's rebuilt around three ideas:
 
-1. **Themes are data.** A JSON theme engine with live switching; four looks ship, more install by URL.
+1. **Themes are data.** A JSON theme engine with live switching; five looks ship, more install by URL.
 2. **Layout is a build.** The dashboard and drawer assemble with the mouse and persist in `config.json`.
 3. **The installer is honest.** Arch in one transaction, every other distro documented, nothing hardcoded to one home directory.
 
@@ -14,7 +14,7 @@ The plan was the usual: grab [Prism](https://github.com/Jack02134x/prism-shell) 
 
 ## Theme it
 
-Four looks ship; the picker lives in dashboard → Settings → Theme.
+Five looks ship; the picker lives in dashboard → Settings → Theme.
 
 | Theme | Body | Source |
 |---|---|---|
@@ -22,6 +22,7 @@ Four looks ship; the picker lives in dashboard → Settings → Theme.
 | **system24** | square, 2px borders, DM Mono, flat TUI panels; the accent takes the wallpaper's dominant colour via matugen | [repo](https://github.com/ForeverAlkash/system24) · refact0r's palette |
 | **midnight** | deep glass, compositor blur, big radii, blue outlines, Figtree | [repo](https://github.com/ForeverAlkash/midnight) · refact0r's palette |
 | **catppuccin-mocha** | flat opaque pastel, lavender→blue→mauve gradient | [repo](https://github.com/ForeverAlkash/catppuccin-mocha) · Catppuccin |
+| **aquablue** | cold understated glass: blue-grey, blurred, quiet accent | ships with the repo |
 
 | prism | system24 |
 |---|---|
@@ -30,6 +31,10 @@ Four looks ship; the picker lives in dashboard → Settings → Theme.
 | midnight | catppuccin-mocha |
 |---|---|
 | ![midnight](https://raw.githubusercontent.com/ForeverAlkash/midnight/main/screenshots/hometab.png) | ![mocha](https://raw.githubusercontent.com/ForeverAlkash/catppuccin-mocha/main/screenshots/hometab.png) |
+
+| aquablue |
+|---|
+| ![aquablue](screenshots/dashboard-aquablue.png) |
 
 ```bash
 prism theme install https://raw.githubusercontent.com/ForeverAlkash/midnight/main/midnight.json
@@ -72,7 +77,7 @@ Clock · power menu · wallpaper picker · lock screen
 
 | Prism | This fork |
 |---|---|
-| One look: wallpaper palette via matugen | JSON theme engine, four looks, install/uninstall by URL |
+| One look: wallpaper palette via matugen | JSON theme engine, five looks, install/uninstall by URL |
 | Fixed dashboard cards | Home tab + drawer assembled in edit mode, 13 widget types |
 | Floating clock window | Panel under the bar + mini pill + notification rings |
 | Arch-only installer, author's paths | Multi-distro installer, backups, example config, no hardcoded homes |
