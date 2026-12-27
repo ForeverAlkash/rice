@@ -128,6 +128,14 @@ Item {
                     id: col1
                     width: parent.width
                     spacing: 14
+                    SettingRow {
+                        visible: HyprSnow.installed
+                        icon: "snowflake"
+                        title: "Enable hyprsnow ❄️🎅"
+                        sub: "Falling snow over the desktop — drifts over the bar, piles up on windows"
+                        checked: Config.user.hyprsnow
+                        onToggled: v => Config.user.hyprsnow = v
+                    }
                     SectionTitle {
                         icon: "palette"
                         text: "Look & motion"

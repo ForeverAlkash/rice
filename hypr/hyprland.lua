@@ -56,6 +56,9 @@ hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")
 -- Autostart applications with workspace assignment
 hl.on("hyprland.start", function()
     hl.exec_cmd("systemctl --user start hyprpolkitagent")
+    -- hyprsnow: snow overlay (pgrep guard: no second instance on config re-reads)
+    -- !!! SEASONAL — remove or hide by 2027-03-01 (rice issue)
+    hl.exec_cmd("sh -c 'pgrep -x hyprsnow >/dev/null || ~/.local/bin/hyprsnow'")
 
 end)
 

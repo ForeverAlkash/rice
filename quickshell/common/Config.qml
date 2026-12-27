@@ -62,6 +62,8 @@ Singleton {
                 property bool matugen: true
                 // fullscreen apps turn on game mode and mute notifications
                 property bool autoGameMode: true
+                // the hyprsnow falling-snow overlay (~/.local/bin/hyprsnow)
+                property bool hyprsnow: true
             }
 
             property JsonObject apps: JsonObject {
