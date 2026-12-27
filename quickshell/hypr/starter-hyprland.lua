@@ -191,7 +191,10 @@ hl.bind(mainMod .. " + F",         hl.dsp.window.fullscreen({ state = 2 }))
 hl.bind(mainMod .. " + T",         hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + SHIFT + T", hl.dsp.window.center())
 hl.bind(mainMod .. " + P",         hl.dsp.window.pseudo())
-hl.bind(mainMod .. " + J",         hl.dsp.layout("togglesplit"))
+-- scrolling layout: J pushes the window into its own column, K pulls the
+-- next column's first window into the focused one
+hl.bind(mainMod .. " + J",         hl.dsp.layout("promote"))
+hl.bind(mainMod .. " + K",         hl.dsp.layout("consume"))
 hl.bind(mainMod .. " + G",         hl.dsp.group.toggle())
 hl.bind(mainMod .. " + TAB",       hl.dsp.window.cycle_next())
 
