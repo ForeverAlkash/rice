@@ -28,6 +28,7 @@
 *.bak-*
 __pycache__/
 quickshell/wallpapers/
+Thunar/accels.scm
 
 # runtime шелла
 quickshell/.cache/
