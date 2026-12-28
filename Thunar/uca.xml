@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<actions>
+<action>
+	<icon>utilities-terminal</icon>
+	<name>Open Terminal Here</name>
+	<submenu></submenu>
+	<unique-id>1793548955064540-1</unique-id>
+	<command>exo-open --working-directory %f --launch TerminalEmulator</command>
+	<description>Example for a custom action</description>
+	<range></range>
+	<patterns>*</patterns>
+	<startup-notify/>
+	<directories/>
+</action>
+<action>
+	<icon>object-rotate-right</icon>
+	<name>MP3</name>
+	<submenu>Convert</submenu>
+	<unique-id>1793548955064560-23</unique-id>
+	<command>/home/chick/.local/bin/convert-menu.sh mp3 %F</command>
+	<description>Convert to mp3</description>
+	<patterns>*</patterns>
+<audio-files/>
+
+</action>
+<action>
+	<icon>object-rotate-right</icon>
+	<name>OGG</name>
+	<submenu>Convert</submenu>
+	<unique-id>1793548955064560-11</unique-id>
+	<command>/home/chick/.local/bin/convert-menu.sh ogg %F</command>
+	<description>Convert to ogg</description>
+	<patterns>*</patterns>
+<audio-files/>
+
+</action>
+<action>
+	<icon>object-rotate-right</icon>
+	<name>FLAC</name>
+	<submenu>Convert</submenu>
+	<unique-id>1793548955064560-12</unique-id>
+	<command>/home/chick/.local/bin/convert-menu.sh flac %F</command>
+	<description>Convert to flac</description>
+	<patterns>*</patterns>
+<audio-files/>
+
+</action>
+<action>
+	<icon>object-rotate-right</icon>
+	<name>WAV</name>
+	<submenu>Convert</submenu>
+	<unique-id>1793548955064560-13</unique-id>
+	<command>/home/chick/.local/bin/convert-menu.sh wav %F</command>
+	<description>Convert to wav</description>
+	<patterns>*</patterns>
+<audio-files/>
+
+</action>
+<action>
+	<icon>object-rotate-right</icon>
+	<name>MP4</name>
+	<submenu>Convert</submenu>
+	<unique-id>1793548955064560-14</unique-id>
+	<command>/home/chick/.local/bin/convert-menu.sh mp4 %F</command>
+	<description>Convert to mp4</description>
+	<patterns>*</patterns>
+<video-files/>
+
+</action>
+<action>
+	<icon>object-rotate-right</icon>
+	<name>MKV</name>
+	<submenu>Convert</submenu>
+	<unique-id>1793548955064560-15</unique-id>
+	<command>/home/chick/.local/bin/convert-menu.sh mkv %F</command>
+	<description>Convert to mkv</description>
+	<patterns>*</patterns>
+<video-files/>
+
+</action>
+<action>
+	<icon>object-rotate-right</icon>
+	<name>WebM</name>
+	<submenu>Convert</submenu>
+	<unique-id>1793548955064560-16</unique-id>
+	<command>/home/chick/.local/bin/convert-menu.sh webm %F</command>
+	<description>Convert to webm</description>
+	<patterns>*</patterns>
+<video-files/>
+
+</action>
+<action>
+	<icon>object-rotate-right</icon>
+	<name>MOV</name>
+	<submenu>Convert</submenu>
+	<unique-id>1793548955064560-17</unique-id>
+	<command>/home/chick/.local/bin/convert-menu.sh mov %F</command>
+	<description>Convert to mov</description>
+	<patterns>*</patterns>
+<video-files/>
+
+</action>
+<action>
+	<icon>object-rotate-right</icon>
+	<name>PNG</name>
+	<submenu>Convert</submenu>
+	<unique-id>1793548955064560-18</unique-id>
+	<command>/home/chick/.local/bin/convert-menu.sh png %F</command>
+	<description>Convert to png</description>
+	<patterns>*</patterns>
+<image-files/>
+
+</action>
+<action>
+	<icon>object-rotate-right</icon>
+	<name>JPG</name>
+	<submenu>Convert</submenu>
+	<unique-id>1793548955064560-19</unique-id>
+	<command>/home/chick/.local/bin/convert-menu.sh jpg %F</command>
+	<description>Convert to jpg</description>
+	<patterns>*</patterns>
+<image-files/>
+
+</action>
+<action>
+	<icon>object-rotate-right</icon>
+	<name>WebP</name>
+	<submenu>Convert</submenu>
+	<unique-id>1793548955064560-20</unique-id>
+	<command>/home/chick/.local/bin/convert-menu.sh webp %F</command>
+	<description>Convert to webp</description>
+	<patterns>*</patterns>
+<image-files/>
+
+</action>
+<action>
+	<icon>object-rotate-right</icon>
+	<name>GIF</name>
+	<submenu>Convert</submenu>
+	<unique-id>1793548955064560-21</unique-id>
+	<command>/home/chick/.local/bin/convert-menu.sh gif %F</command>
+	<description>Convert to gif</description>
+	<patterns>*</patterns>
+	<image-files/>
+	<video-files/>
+
+</action>
+<action>
+	<icon>object-rotate-right</icon>
+	<name>PDF</name>
+	<submenu>Convert</submenu>
+	<unique-id>1793548955064560-22</unique-id>
+	<command>/home/chick/.local/bin/convert-menu.sh pdf %F</command>
+	<description>Convert to pdf</description>
+	<patterns>*</patterns>
+<image-files/>
+
+</action>
+</actions>

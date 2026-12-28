@@ -86,12 +86,12 @@ copy() { # $1 = relative path in repo
     cp -r "$src" "$dst"
     ok "$1"
 }
-for d in hypr quickshell kitty gtk-3.0 gtk-4.0 qt6ct cava btop fastfetch easyeffects; do copy "$d"; done
+for d in hypr quickshell kitty gtk-3.0 gtk-4.0 qt6ct cava btop fastfetch easyeffects Thunar; do copy "$d"; done
 for f in libinput-gestures.conf kdeglobals dolphinrc mimeapps.list user-dirs.dirs QtProject.conf; do copy "$f"; done
 
 # ------------------------------------------------------------------ paths ----
 # some configs carry the author's home as absolute paths — point them at yours
-for f in hypr/hyprland.lua gtk-3.0/bookmarks QtProject.conf quickshell/themes/prism/matugen/config.toml; do
+for f in hypr/hyprland.lua gtk-3.0/bookmarks QtProject.conf Thunar/uca.xml quickshell/themes/prism/matugen/config.toml; do
     [[ -f $CFG/$f ]] && sed -i "s|/home/[^/]*|$HOME|g" "$CFG/$f"
 done
 # any theme may bring its own matugen config (themes/<name>/matugen/)
@@ -242,12 +242,15 @@ xdg-user-dirs-update >/dev/null 2>&1 || true
 
 # the prism command: a thin wrapper over `qs ipc call` in ~/.local/bin
 install -Dm755 "$HERE/scripts/prism" "$HOME/.local/bin/prism"
+# and the ffmpeg helper behind the Thunar right-click Convert menu
+install -Dm755 "$HERE/scripts/convert-menu.sh" "$HOME/.local/bin/convert-menu.sh"
 case ":$PATH:" in
     *":$HOME/.local/bin:"*) ;;
     *) echo 'export PATH="$HOME/.local/bin:$PATH"' >> "$HOME/.zprofile"
        warn "~/.local/bin was not on PATH — appended to ~/.zprofile (re-login applies)" ;;
 esac
 ok "prism command -> ~/.local/bin (prism theme use midnight, prism dashboard tab home, ...)"
+ok "convert-menu -> ~/.local/bin (Thunar right-click -> Convert; needs ffmpeg, img2pdf optional for pdf)"
 
 # ---------------------------------------------------------------- hyprbars ----
 # window title bars for the themes that use them (system24): the hyprbars

@@ -65,6 +65,7 @@ One JSON per theme: palette, token map, shape knobs (radii, borders, opacity, gl
 - **Power button** — opens the shell's power menu (logind told to ignore the key)
 - **Warm screen** — hyprsunset with a remembered state
 - **Screen time** — per-app usage for today
+- **Convert menu** — right-click files in Thunar → Convert → mp3/mp4/mkv/webm/gif/png/pdf/… (ffmpeg batch; the output lands next to the original)
 
 | | |
 |---|---|
