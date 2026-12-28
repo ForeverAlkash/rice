@@ -20,7 +20,9 @@
 !/.gitignore
 !/screenshots/
 !/install.sh
+!/update.sh
 !/README.md
+!/CHANGELOG.md
 !/scripts/
 !/scripts/prism
 
