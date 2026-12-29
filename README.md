@@ -1,5 +1,7 @@
 # rice
 
+> ❄️ **New Year vibes** — seasonal snowfall is live in the bar: flakes drift down the strip and pile up on the pills. Toggle it in Settings (*Enable hyprsnow*) or `qs ipc call snow toggle`.
+
 ![shell](https://img.shields.io/badge/shell-Quickshell_0.3-7c5cd6) ![wm](https://img.shields.io/badge/wm-Hyprland_0.55%2B-1793d1) ![themes](https://img.shields.io/badge/themes-5_looks-cba6f7) ![os](https://img.shields.io/badge/os-Arch_·_NixOS-de3d5f) ![installer](https://img.shields.io/badge/installer-multi--distro-40a02b) ![built by](https://img.shields.io/badge/built_by-ZCode-94e2d5)
 
 The plan was the usual: grab [Prism](https://github.com/Jack02134x/prism-shell) — a Hyprland + Quickshell shell for Arch — tweak it to taste and call it a day. The tweaks kept coming until it was easier to call it a fork. Prism's skeleton stays — bar with islands, drawers, launcher, lock screen — but it's rebuilt around three ideas:
