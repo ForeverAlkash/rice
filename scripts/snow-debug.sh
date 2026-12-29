@@ -13,13 +13,6 @@ sleep 1
 setsid -f quickshell >/dev/null 2>&1
 sleep "$WAIT"
 
-# debug physics on — AFTER the restart (the toggle lives in the fresh shell)
-ST="$(qs ipc call snow status 2>/dev/null || echo off)"
-if [[ $ST != *"debug=true"* ]]; then
-    qs ipc call snow debug >/dev/null 2>&1
-    sleep 1
-fi
-
 TS="$(date +%H%M%S)"
 grim "$DIR/$TS.png"
 

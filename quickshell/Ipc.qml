@@ -17,15 +17,8 @@ Scope {
         function toggle(): void {
             Config.user.hyprsnow = !Config.user.hyprsnow;
         }
-        function debug(): void {
-            SnowCtl.debug = !SnowCtl.debug;
-        }
-        // drive the cursor virtually (debug/testing): poke x, y
-        function poke(x: real, y: real): void {
-            SnowCtl.setCursor(x + ", " + y);
-        }
         function status(): string {
-            return "enabled=" + Config.user.hyprsnow + " debug=" + SnowCtl.debug
+            return "enabled=" + Config.user.hyprsnow
                 + (SnowCtl.cursorValid ? " cursor=" + Math.round(SnowCtl.cx) + "," + Math.round(SnowCtl.cy) + " v=" + Math.round(SnowCtl.cvx) + "," + Math.round(SnowCtl.cvy) : " cursor=pending");
         }
     }

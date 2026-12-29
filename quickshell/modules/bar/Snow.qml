@@ -34,7 +34,6 @@ Item {
     onLedgesChanged: rebuild.restart()
     onWidthChanged: rebuild.restart()
     onHeightChanged: rebuild.restart()
-    onDbgChanged: rebuild.restart()
     Timer {
         id: rebuild
         interval: 120
@@ -55,6 +54,10 @@ Item {
     // through the physics surface (curveStep px between points), filled down
     // to the ledge; the sim surface is 3-tap smoothed, so the line is clean
     readonly property int curveStep: 8
+    // the drift slopes down to nothing over edgeSlope px at each end of open
+    // ledges — a straight roof-pitch chamfer that meets the pill's edge;
+    // walled ledges (the floor) keep their walls
+    readonly property real edgeSlope: 26
     readonly property real cfgWind: 12
     readonly property real cfgGusts: 1
     readonly property real cfgTurbulence: 1
@@ -70,9 +73,6 @@ Item {
     readonly property real cfgGrowth: 0.167 // px/s per bin at intensity 5
     readonly property real cfgMelt: 90
 
-    // debug mode: ledge guides, HUD, blinking beat, and physics that piles up
-    // in seconds instead of minutes. Toggle: `qs ipc call snow debug`
-    readonly property bool dbg: SnowCtl.debug
     // flakes per this-many pixels of ledge width: higher divisor = fewer flakes
     property real density: 22
     // simulation tick period; the big fullscreen window runs slower to save CPU
@@ -84,53 +84,13 @@ Item {
     property var piles: []    // SnowSim piles (pill ledges)
     property var banks: []    // per ledge: {shape, sp, move, curves: [], x, w, walled}
     property var smoothArrs: [] // per pile: 3-tap smoothed heights, synced each tick
-    property var guides: []   // debug ledge lines
     property var debris: []   // clumps knocked loose by the cursor
     property real last: 0
     property real t: 0
-    property int beats: 0
     property int tickN: 0
     // seconds the snow has been continuously on — ramps every pile in, so
     // enabling the snow starts with bare flakes and the banks build after
     property real onTime: 0
-
-    // PROBE (debug): Snow instantiated and dbg reaches it
-    Rectangle {
-        visible: snow.dbg
-        anchors.fill: parent
-        color: "transparent"
-        border.color: "lime"
-        border.width: 2
-        z: 10
-    }
-    // PROBE (debug): blinks only while the tick loop is alive
-    Rectangle {
-        visible: snow.dbg && snow.beats % 2 === 0
-        x: 210
-        y: 6
-        width: 30
-        height: 8
-        color: "yellow"
-        z: 10
-    }
-    // HUD (debug): plain items, render reliably
-    Rectangle {
-        visible: snow.dbg
-        x: 4
-        y: 4
-        width: 200
-        height: 18
-        color: Qt.rgba(0, 0, 0, 0.6)
-        radius: 3
-        z: 10
-        Text {
-            anchors.centerIn: parent
-            color: "#fff"
-            font.pixelSize: 11
-            font.family: "monospace"
-            text: "flakes " + snow.flakes.length + " · ledges " + snow.ledges.length + " · t " + Math.round(snow.t) + "s · ramp " + Math.round(Math.min(1, snow.onTime / 150) * 100) + "%" + (SnowCtl.cursorValid ? " · c " + Math.round(SnowCtl.cx) + "," + Math.round(SnowCtl.cy) : "")
-        }
-    }
 
     Component {
         id: flakeComp
@@ -138,15 +98,6 @@ Item {
         Rectangle {
             color: "white"
             radius: width / 2
-        }
-    }
-
-    Component {
-        id: guideComp
-
-        Rectangle {
-            color: Qt.rgba(1, 0.47, 0.47, 0.9)
-            height: 2
         }
     }
 
@@ -217,9 +168,6 @@ Item {
                 c.destroy();
         }
         banks = [];
-        for (let g of guides)
-            g.destroy();
-        guides = [];
         for (let d of debris)
             d.el.destroy();
         debris = [];
@@ -322,14 +270,6 @@ Item {
                 walled: !!l.walled
             };
         });
-        for (let g of guides)
-            g.destroy();
-        guides = ledges.map(l => guideComp.createObject(snow, {
-            x: l.x,
-            y: groundY + 2,
-            width: l.w,
-            visible: dbg
-        }));
     }
 
     // full stop: destroy every drawn item and wipe all simulation state
@@ -344,9 +284,6 @@ Item {
                 c.destroy();
         }
         banks = [];
-        for (let g of guides)
-            g.destroy();
-        guides = [];
         for (let d of debris)
             d.el.destroy();
         debris = [];
@@ -370,11 +307,10 @@ Item {
     }
 
     function tick() {
-        beats++;
         const now = Date.now();
-        let dt = Math.min(0.05, (now - last) / 1000);
-        if (dbg)
-            dt *= 3; // fast-forward: piles build in seconds
+        // wall-clock dt (capped for stall jumps): UI jank stretches the real
+        // tick period well past tickMs — capping low made the sim run slow motion
+        let dt = Math.min(0.15, (now - last) / 1000);
         last = now;
         t += dt;
         // seconds the snow has been continuously on — ramps every pile in
@@ -438,7 +374,9 @@ Item {
                     SnowSim.enterFromTop(f, width);
                 } else {
                     f.x = pile.x + f.offset;
-                    f.y = pile.y - SnowSim.pileHeightAt(pile, f.x) - f.radius * 0.35;
+                    // rest on the RENDERED surface (bankEnv — includes the
+                    // roof-edge slant/roll, else flakes hover over the slope)
+                    f.y = pile.y - Math.max(0, bankEnv(f.pileIdx, f.x)) - f.radius * 0.35;
                 }
             } else {
                 const footBefore = f.y + f.radius * 0.5;
@@ -486,32 +424,40 @@ Item {
                     continue;
                 bnk.shape.opacity = 1;
                 for (let b = 0; b < bnk.curves.length; b++) {
+                    // the line rides bankEnv: the physics envelope plus the
+                    // edge chamfer at open ledges' ends
                     const x = bnk.x + b * curveStep;
-                    const bin = Math.max(0, Math.min(sm.length - 1, Math.floor((x - p.x) / SnowSim.BIN)));
-                    // envelope: the line rides the TOPMOST points of the
-                    // smoothed surface (a rolling max), dips fill up to it —
-                    // one solid sheet, no per-ball bumps
-                    let env = 0;
-                    for (let d = -3; d <= 3; d++) {
-                        const i = Math.max(0, Math.min(sm.length - 1, bin + d));
-                        env = Math.max(env, sm[i]);
-                    }
                     bnk.curves[b].x = x;
-                    bnk.curves[b].y = groundY - env - 1;
+                    bnk.curves[b].y = groundY - Math.max(0, bankEnv(li, x)) - 1;
                 }
             }
     }
+    }
 
-        // TEMP probe: the Shape's live state
-        if (beats % 90 === 0 && banks.length) {
-            const bnk = banks[0];
-            const mid = bnk.curves[Math.floor(bnk.curves.length / 2)];
-            console.warn("[snow-probe] curves", bnk.curves.length,
-                "pathEls", bnk.sp.pathElements.length,
-                "spParent", bnk.sp.parent === bnk.shape ? "shape" : "other",
-                "shapeOp", bnk.shape.opacity.toFixed(2), "shapeVis", bnk.shape.visible,
-                "mid", mid ? mid.x.toFixed(0) + "," + mid.y.toFixed(1) : "?");
+    // The rendered drift surface height at x for pile/bank li: the physics
+    // envelope (rolling max of the smoothed bins), then at open ledges the
+    // edge chamfer — the surface slopes down to nothing over the last
+    // edgeSlope px of each end. Walled ledges keep full walls.
+    function bankEnv(li, x) {
+        const bnk = banks[li], p = piles[li], sm = smoothArrs[li];
+        if (!bnk || !p || !sm)
+            return 0;
+        const bin = Math.max(0, Math.min(sm.length - 1, Math.floor((x - p.x) / SnowSim.BIN)));
+        let env = 0;
+        for (let d = -3; d <= 3; d++) {
+            const i = Math.max(0, Math.min(sm.length - 1, bin + d));
+            env = Math.max(env, sm[i]);
         }
+        if (bnk.walled)
+            return env;
+        const dL = x - bnk.x;
+        const dR = bnk.x + bnk.w - x;
+        let k = 1;
+        if (dL < edgeSlope)
+            k *= Math.max(0, dL) / edgeSlope;
+        if (dR < edgeSlope)
+            k *= Math.max(0, dR) / edgeSlope;
+        return env * k;
     }
 
     // Rust avalanche: the pile turns into falling clumps thrown in the

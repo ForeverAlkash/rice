@@ -5,12 +5,9 @@ import Quickshell
 import Quickshell.Io
 import qs.common
 
-// Shared snow state: the debug switch for Snow.qml/SnowScreen.qml and the
-// pointer tracking the flakes push against (a single hyprctl cursorpos poll
-// loop, ~15 Hz — quickshell has no cursor property of its own).
+// Shared snow state: the pointer the flakes push against (a single hyprctl
+// cursorpos poll loop, ~15 Hz — quickshell has no cursor property of its own).
 Singleton {
-    property bool debug: false
-
     property real cx: -9999
     property real cy: -9999
     property real cvx: 0
