@@ -24,6 +24,7 @@ import qs.modules.overview
 import qs.modules.polkit
 import qs.modules.power
 import qs.modules.screenshot
+import qs.modules.snow
 import qs.modules.switcher
 import qs.modules.wallpaper
 
@@ -45,6 +46,11 @@ ShellRoot {
     Variants {
         model: Quickshell.screens
         FullscreenIsland {}
+    }
+    // seasonal snow: fullscreen overlay (flakes + floor pile) — see issue #4
+    Variants {
+        model: Quickshell.screens
+        SnowScreen {}
     }
 
     // popups (shown on the focused monitor), built only while open (+20 s)

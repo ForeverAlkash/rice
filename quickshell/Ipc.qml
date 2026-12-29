@@ -6,10 +6,6 @@ import qs.services
 
 // `qs ipc call <target> <function> [args]` — the full list is on the repo wiki (IPC).
 Scope {
-    // a binding touching HyprSnow keeps the singleton instantiated from boot
-    // (lazily created otherwise — its timers would not run until Settings opens)
-    property bool snowAnchor: HyprSnow.installed
-
     IpcHandler {
         target: "snow"
         function enable(): void {
@@ -21,8 +17,16 @@ Scope {
         function toggle(): void {
             Config.user.hyprsnow = !Config.user.hyprsnow;
         }
+        function debug(): void {
+            SnowCtl.debug = !SnowCtl.debug;
+        }
+        // drive the cursor virtually (debug/testing): poke x, y
+        function poke(x: real, y: real): void {
+            SnowCtl.setCursor(x + ", " + y);
+        }
         function status(): string {
-            return "installed=" + HyprSnow.installed + " running=" + HyprSnow.running + " enabled=" + Config.user.hyprsnow;
+            return "enabled=" + Config.user.hyprsnow + " debug=" + SnowCtl.debug
+                + (SnowCtl.cursorValid ? " cursor=" + Math.round(SnowCtl.cx) + "," + Math.round(SnowCtl.cy) + " v=" + Math.round(SnowCtl.cvx) + "," + Math.round(SnowCtl.cvy) : " cursor=pending");
         }
     }
 

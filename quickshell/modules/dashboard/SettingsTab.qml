@@ -129,10 +129,9 @@ Item {
                     width: parent.width
                     spacing: 14
                     SettingRow {
-                        visible: HyprSnow.installed
                         icon: "snowflake"
                         title: "Enable hyprsnow ❄️🎅"
-                        sub: "Falling snow over the desktop — drifts over the bar, piles up on windows"
+                        sub: "Snow in the bar: flakes drift down the strip and settle on the pills"
                         checked: Config.user.hyprsnow
                         onToggled: v => Config.user.hyprsnow = v
                     }

@@ -142,6 +142,20 @@ PanelWindow {
                 Status {}
             }
         }
+
+        // ---- seasonal snow: flakes in the strip, settling on the pills ----
+        // !!! VERY IMPORTANT: SEASONAL — hide/remove by 2027-03-01
+        // (rice issue "Remove or hide the hyprsnow overlay")
+        Snow {
+            anchors.fill: parent
+            visible: Config.user.hyprsnow
+            winX: bar.m
+            winY: bar.m
+            ledges: [
+                { x: left.x, w: left.width },
+                { x: right.x, w: right.width }
+            ]
+        }
     }
 
     TrayMenu {
